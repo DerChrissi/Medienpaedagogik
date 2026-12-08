@@ -1,0 +1,2301 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="briefing">
+  <title>Medienpädagogische Szenarien — Analyse- &amp; Planungswerkzeug für Schulen</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces: warm stone-white paper (Briefing) */
+      --background: #faf9f5;
+      --surface-container-low: #ffffff;
+      --surface-container: #f1efe8;
+      --surface-container-high: #e6e2d6;
+
+      /* Ink */
+      --on-surface: #17181a;
+      --on-surface-variant: #56585c;
+
+      /* Rules */
+      --outline: #17181a;
+      --outline-variant: #dedad0;
+      --outline-control: #c8c4b8;
+
+      /* Accents */
+      --primary: #17181a;
+      --on-primary: #faf9f5;
+      --primary-container: #f2b705;
+      --on-primary-container: #17181a;
+      --secondary: #1f4e5f;
+      --tertiary: #785008;
+      --tag-surface: #f5e6c4;
+      --secondary-soft: #e6eff2;
+      --positive-soft: #e6f2ec;
+      --warning-soft: #fbf3de;
+      --error-soft: #fbeae8;
+      --error: #b42318;
+      --on-error: #ffffff;
+
+      /* Semantic */
+      --positive: #2b6e52;
+      --warning: #9c6500;
+      --focus: #1f4e5f;
+
+      /* Data series */
+      --data-1: #1f4e5f;
+      --data-2: #d99000;
+      --data-3: #2b6e52;
+      --data-4: #b84a39;
+      --data-context: #c4bfb2;
+
+      /* Fonts */
+      --font-headline: 'Source Serif 4', serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'Geist Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 0.25rem;
+
+      /* Style effects */
+      --section-rule: 1.5px solid var(--outline);
+      --card-border: 1px solid var(--outline-variant);
+      --control-border: 1px solid var(--outline-control);
+      --badge-radius: 2px;
+      --heading-tracking: -0.02em;
+      --label-tracking: 0.08em;
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.75rem, 1.35rem + 1.4vw, 2.35rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1240px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2.5px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    /* Dossier Header & Section Bars */
+    .dossier-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--section-rule);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .dossier-bar-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .dossier-pill {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 0.6875rem;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--badge-radius);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .dossier-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .index-num {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      color: var(--secondary);
+      background: var(--surface-container);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--badge-radius);
+      letter-spacing: 0.06em;
+    }
+
+    .title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--display-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.08;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .standfirst {
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      color: var(--secondary);
+      margin: var(--space-sm) 0 0 0;
+      max-width: 72ch;
+      line-height: 1.4;
+    }
+
+    h2.section-heading {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--headline-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.15;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    h3.card-heading {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      line-height: 1.25;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    /* Header Actions */
+    .header-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-lg);
+      align-items: end;
+    }
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+      text-decoration: none;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border: 1px solid var(--primary);
+    }
+    .btn-primary:hover {
+      background: var(--secondary);
+      border-color: var(--secondary);
+    }
+    .btn-primary:active { transform: translateY(1px); }
+    .btn-secondary {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border: var(--control-border);
+    }
+    .btn-secondary:hover {
+      background: var(--surface-container);
+    }
+    .btn-secondary[data-armed="true"] {
+      background: var(--error-soft);
+      color: var(--error);
+      border-color: var(--error);
+    }
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Control Workspace: Scenarios + Context */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .scenario-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+
+    .scenario-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      gap: var(--space-xs);
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      cursor: pointer;
+      position: relative;
+      transition: background-color var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+    }
+    .scenario-btn:hover {
+      background: var(--surface-container);
+    }
+    .scenario-btn[aria-pressed="true"] {
+      background: var(--surface-container-low);
+      box-shadow: inset 4px 0 0 var(--primary-container), 0 0 0 1.5px var(--outline);
+    }
+    .scenario-btn-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      gap: var(--space-xs);
+    }
+    .scenario-code {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--secondary);
+    }
+    .scenario-samr-mini {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 2px 6px;
+      border-radius: var(--badge-radius);
+      background: var(--tag-surface);
+      color: var(--tertiary);
+    }
+    .scenario-name {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 1.0625rem;
+      line-height: 1.25;
+      color: var(--on-surface);
+    }
+    .scenario-teaser {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      line-height: 1.4;
+    }
+
+    /* Context Panel (Warm stone sidebar) */
+    .context-box {
+      background: var(--surface-container);
+      border-top: var(--section-rule);
+      border-radius: 0 0 var(--rounded-lg) var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .context-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .context-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      margin: 0;
+    }
+    .context-fields {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      font-weight: 600;
+    }
+    .field-select {
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg) var(--space-sm) var(--space-sm);
+      background: var(--surface-container-low);
+      border: var(--control-border);
+      border-radius: var(--rounded);
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      appearance: none;
+      background-image: linear-gradient(45deg, transparent 50%, var(--on-surface) 50%), linear-gradient(135deg, var(--on-surface) 50%, transparent 50%);
+      background-position: calc(100% - 16px) 50%, calc(100% - 11px) 50%;
+      background-size: 5px 5px, 5px 5px;
+      background-repeat: no-repeat;
+    }
+    .field-select:hover {
+      background-color: var(--background);
+    }
+
+    /* Live Diagnostic Output Strip */
+    .verdict-section {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .figure-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .figure-card.is-highlight {
+      border-top: 3px solid var(--primary-container);
+    }
+    .figure-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+    }
+    .figure-value {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: clamp(1.375rem, 1.15rem + 0.8vw, 1.875rem);
+      font-variant-numeric: lining-nums tabular-nums;
+      line-height: 1.15;
+      color: var(--on-surface);
+    }
+    .figure-sub {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      line-height: 1.35;
+    }
+
+    /* Status Pill */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: 2px 8px;
+      border-radius: var(--badge-radius);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      width: fit-content;
+    }
+    .status-positive {
+      background: var(--positive-soft);
+      color: var(--positive);
+    }
+    .status-warning {
+      background: var(--warning-soft);
+      color: var(--warning);
+    }
+    .status-error {
+      background: var(--error-soft);
+      color: var(--error);
+    }
+
+    /* Dynamic Diagnostic Banner */
+    .diagnostic-banner {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-left: 4px solid var(--secondary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .diagnostic-banner-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .diagnostic-list {
+      margin: 0;
+      padding-left: var(--space-lg);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .diagnostic-list li {
+      font-size: 0.9375rem;
+      line-height: 1.5;
+    }
+
+    /* Section Containers */
+    .analysis-section {
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .card-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    .detail-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .detail-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: 1px solid var(--outline-variant);
+      padding-bottom: var(--space-sm);
+    }
+    .detail-card-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .detail-icon {
+      color: var(--secondary);
+      flex-shrink: 0;
+    }
+    .detail-list {
+      margin: 0;
+      padding-left: 1.15rem;
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .detail-list li {
+      line-height: 1.5;
+      color: var(--on-surface);
+    }
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      margin-top: var(--space-xs);
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      background: var(--tag-surface);
+      color: var(--tertiary);
+      font-weight: 500;
+    }
+    .chip-slate {
+      background: var(--secondary-soft);
+      color: var(--secondary);
+    }
+
+    /* Interactive Checklist */
+    .checklist-panel {
+      background: var(--surface-container);
+      border-top: var(--section-rule);
+      border-radius: 0 0 var(--rounded-lg) var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .checklist-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .progress-bar-track {
+      width: 100%;
+      height: 8px;
+      background: var(--surface-container-high);
+      border-radius: var(--rounded);
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--secondary);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+    .checklist-items {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .check-item:hover {
+      background: var(--background);
+    }
+    .check-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--secondary);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .check-item-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .check-item-title {
+      font-weight: 600;
+      font-size: 0.875rem;
+      color: var(--on-surface);
+    }
+    .check-item-meta {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Didactic Models (TPACK / SAMR / DPACK) */
+    .models-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+      gap: var(--space-md);
+      align-items: stretch;
+    }
+    .svg-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .model-svg-wrap {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .model-cards-stack {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .model-row-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .model-row-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .model-name {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--secondary);
+    }
+
+    /* SAMR Ladder */
+    .samr-ladder {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-xs);
+      margin-top: var(--space-xs);
+    }
+    .samr-step {
+      padding: var(--space-xs) var(--space-sm);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      background: var(--background);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      text-align: center;
+      color: var(--on-surface-variant);
+    }
+    .samr-step.is-target {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--outline);
+      font-weight: 700;
+    }
+
+    /* Teaching Phases (Arbeitsschritte) */
+    .phases-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .phase-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .phase-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+    .phase-duration {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+    }
+    .phase-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 1.0625rem;
+      margin: 0;
+      line-height: 1.25;
+    }
+    .phase-body {
+      font-size: 0.875rem;
+      color: var(--on-surface);
+      margin: 0;
+      line-height: 1.5;
+    }
+    .phase-tools {
+      margin-top: auto;
+      padding-top: var(--space-sm);
+      border-top: 1px solid var(--outline-variant);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--secondary);
+    }
+
+    /* Comparison Chart & Notes */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-md);
+      align-items: stretch;
+    }
+    .chart-container {
+      position: relative;
+      width: 100%;
+      min-height: 320px;
+    }
+    .notes-textarea {
+      width: 100%;
+      min-height: 170px;
+      padding: var(--space-md);
+      background: var(--background);
+      border: var(--control-border);
+      border-radius: var(--rounded);
+      resize: vertical;
+      line-height: 1.5;
+      font-size: 0.9375rem;
+    }
+    .inline-feedback {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--positive);
+      min-height: 1.2em;
+    }
+
+    /* Sources Footer */
+    .sources-footer {
+      border-top: var(--section-rule);
+      padding-top: var(--space-md);
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      line-height: 1.55;
+    }
+
+    /* Container queries for detail cards */
+    .card-wrapper { container-type: inline-size; }
+    @container (max-width: 380px) {
+      .samr-ladder { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 960px) {
+      .workspace-grid,
+      .models-layout,
+      .bottom-grid {
+        grid-template-columns: 1fr;
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .phases-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        grid-template-columns: 1fr;
+        padding: var(--space-md);
+        gap: var(--space-lg);
+      }
+      .header-layout,
+      .card-grid-2,
+      .context-fields,
+      .kpi-grid,
+      .phases-grid {
+        grid-template-columns: 1fr;
+      }
+      body { padding: 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+    <!-- HEADER -->
+    <header>
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">Schul-Dossier</span>
+          <span class="dossier-meta">Medienpädagogische Szenarien · VOTUM &amp; DSGVO · TPACK / SAMR / DPACK</span>
+        </div>
+        <span class="dossier-meta" id="saved-status">Bereit</span>
+      </div>
+
+      <div class="header-layout">
+        <div>
+          <h1 class="title">Medienpädagogische Szenarien analysieren &amp; planen</h1>
+          <p class="standfirst">Wählen Sie ein Unterrichtsszenario und Ihre schulische Ausgangslage. Das Werkzeug prüft sofort die technischen Voraussetzungen, VOTUM-/DSGVO-Anforderungen sowie die didaktisch-methodische Umsetzung.</p>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="btn btn-secondary" id="btn-reset" onclick="handleReset(this)">
+            <i data-lucide="rotate-ccw" aria-hidden="true"></i>
+            <span>Zurücksetzen</span>
+          </button>
+          <button type="button" class="btn btn-primary" onclick="exportBriefing()">
+            <i data-lucide="download" aria-hidden="true"></i>
+            <span>Analyse exportieren</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- INPUT WORKSPACE: SCENARIO SELECTOR + SCHOOL CONTEXT -->
+    <section aria-label="Szenario-Auswahl und schulische Rahmenbedingungen">
+      <div class="workspace-grid">
+        <div>
+          <div class="dossier-bar">
+            <div class="dossier-bar-left">
+              <span class="index-num">00</span>
+              <span class="dossier-meta">Unterrichtsszenario auswählen</span>
+            </div>
+          </div>
+          <div class="scenario-grid" id="scenario-grid" role="group" aria-label="Medienpädagogische Szenarien"></div>
+        </div>
+
+        <aside class="context-box" aria-label="Schulische Rahmenbedingungen">
+          <div class="context-header">
+            <h2 class="context-title">Schulische Ausgangslage</h2>
+            <span class="dossier-meta">Live-Analyse</span>
+          </div>
+          <div class="context-fields">
+            <div class="field-group">
+              <label class="field-label" for="ctx-device">Ausstattungsmodell</label>
+              <select class="field-select" id="ctx-device" onchange="updateContext('device', this.value)">
+                <option value="1to1">1:1 Schülergeräte (schuleigen / MDM)</option>
+                <option value="pool">Leihgerätepool / Medienwagen</option>
+                <option value="byod">BYOD / Elterngestützte 1:1-Geräte</option>
+                <option value="lab">Stationärer Fach-/Computerraum</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="ctx-os">Systemumgebung</label>
+              <select class="field-select" id="ctx-os" onchange="updateContext('os', this.value)">
+                <option value="homogen">Homogen (einheitliches OS)</option>
+                <option value="heterogen">Heterogen (gemischte OS)</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="ctx-network">Netzinfrastruktur vor Ort</label>
+              <select class="field-select" id="ctx-network" onchange="updateContext('network', this.value)">
+                <option value="fiber">Leistungsfähiges WLAN &amp; Glasfaser</option>
+                <option value="basic">Basis-WLAN / begrenzte Bandbreite</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="ctx-role">Analyse-Perspektive</label>
+              <select class="field-select" id="ctx-role" onchange="updateContext('role', this.value)">
+                <option value="teacher">Lehrkraft (Unterrichtsplanung)</option>
+                <option value="leader">Schulleitung &amp; IT-Koordination</option>
+              </select>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- LIVE FEEDBACK / VERDICT -->
+    <section class="verdict-section" aria-label="Sofort-Analyse und Feedback">
+      <div class="kpi-grid">
+        <article class="figure-card is-highlight">
+          <span class="figure-label">Umsetzbarkeits-Index</span>
+          <div class="figure-value" id="kpi-score">—</div>
+          <div id="kpi-status-badge"></div>
+          <span class="figure-sub" id="kpi-score-sub"></span>
+        </article>
+        <article class="figure-card">
+          <span class="figure-label">SAMR-Zielstufe</span>
+          <div class="figure-value" id="kpi-samr">—</div>
+          <span class="figure-sub" id="kpi-samr-sub"></span>
+        </article>
+        <article class="figure-card">
+          <span class="figure-label">ICAP-Aktivierung</span>
+          <div class="figure-value" id="kpi-icap">—</div>
+          <span class="figure-sub" id="kpi-icap-sub"></span>
+        </article>
+        <article class="figure-card">
+          <span class="figure-label">Datenschutz-Profil</span>
+          <div class="figure-value" id="kpi-dsgvo">—</div>
+          <span class="figure-sub" id="kpi-dsgvo-sub"></span>
+        </article>
+      </div>
+
+      <div class="diagnostic-banner" role="region" aria-live="polite" aria-label="Kontextbezogenes Analyse-Feedback">
+        <div class="diagnostic-banner-head">
+          <h2 class="card-heading" id="diag-title">Kontext-Diagnose</h2>
+          <span class="dossier-meta" id="diag-meta"></span>
+        </div>
+        <ul class="diagnostic-list" id="diag-list"></ul>
+      </div>
+    </section>
+
+    <!-- SECTION 01: TECHNICAL REQUIREMENTS -->
+    <section class="analysis-section" aria-label="Technische Anforderungen">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="index-num">01</span>
+          <h2 class="section-heading">Technische Anforderungen, Infrastruktur &amp; DSGVO</h2>
+        </div>
+        <span class="dossier-meta">VOTUM-Standards · LISA-Leitlinien · EU-DSGVO</span>
+      </div>
+
+      <div class="card-grid-2">
+        <article class="detail-card">
+          <div class="detail-card-head">
+            <div class="detail-card-title-wrap">
+              <i data-lucide="laptop" class="detail-icon" aria-hidden="true"></i>
+              <h3 class="card-heading">Benötigte Hardware &amp; Klassenraum</h3>
+            </div>
+            <span class="dossier-meta">VOTUM</span>
+          </div>
+          <ul class="detail-list" id="tech-hardware"></ul>
+          <div class="tag-row" id="tech-hardware-tags"></div>
+        </article>
+
+        <article class="detail-card">
+          <div class="detail-card-head">
+            <div class="detail-card-title-wrap">
+              <i data-lucide="wifi" class="detail-icon" aria-hidden="true"></i>
+              <h3 class="card-heading">Infrastruktur (WLAN/LAN &amp; Netz)</h3>
+            </div>
+            <span class="dossier-meta">Netzarchitektur</span>
+          </div>
+          <ul class="detail-list" id="tech-infra"></ul>
+          <div class="tag-row" id="tech-infra-tags"></div>
+        </article>
+
+        <article class="detail-card">
+          <div class="detail-card-head">
+            <div class="detail-card-title-wrap">
+              <i data-lucide="layers" class="detail-icon" aria-hidden="true"></i>
+              <h3 class="card-heading">Software, LMS &amp; Gerätemanagement (MDM)</h3>
+            </div>
+            <span class="dossier-meta">Plattform &amp; MDM</span>
+          </div>
+          <ul class="detail-list" id="tech-software"></ul>
+          <div class="tag-row" id="tech-software-tags"></div>
+        </article>
+
+        <article class="detail-card">
+          <div class="detail-card-head">
+            <div class="detail-card-title-wrap">
+              <i data-lucide="shield-check" class="detail-icon" aria-hidden="true"></i>
+              <h3 class="card-heading">Datenschutz &amp; DSGVO-Konformität</h3>
+            </div>
+            <span class="dossier-meta">Rechtssicherheit</span>
+          </div>
+          <ul class="detail-list" id="tech-dsgvo"></ul>
+          <div class="tag-row" id="tech-dsgvo-tags"></div>
+        </article>
+      </div>
+
+      <!-- Interactive School Readiness Checklist -->
+      <div class="checklist-panel">
+        <div class="checklist-head">
+          <div>
+            <h3 class="card-heading">Standort-Checkliste für dieses Szenario</h3>
+            <span class="dossier-meta" id="checklist-summary">0 von 0 Voraussetzungen erfüllt</span>
+          </div>
+          <span class="dossier-meta">Fließt direkt in den Umsetzbarkeits-Index ein</span>
+        </div>
+        <div class="progress-bar-track" aria-hidden="true">
+          <div class="progress-bar-fill" id="checklist-progress" style="width: 0%;"></div>
+        </div>
+        <div class="checklist-items" id="checklist-items"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 02: DIDACTICS & METHODOLOGY -->
+    <section class="analysis-section" aria-label="Didaktisch-methodische Umsetzung">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="index-num">02</span>
+          <h2 class="section-heading">Didaktisch-methodische Umsetzung</h2>
+        </div>
+        <span class="dossier-meta">TPACK · SAMR · DPACK · ICAP-Modell</span>
+      </div>
+
+      <div class="models-layout">
+        <!-- SVG Schematic for DPACK / TPACK / Dagstuhl -->
+        <article class="svg-card">
+          <div>
+            <h3 class="card-heading">Kompetenz-Fokus im DPACK-Modell</h3>
+            <p class="figure-sub">Zusammenspiel von Inhalt (CK), Pädagogik (PK) und Digitalitätskompetenz (DK) entlang der Dagstuhl-Perspektiven</p>
+          </div>
+          <div class="model-svg-wrap" id="dpack-svg-container"></div>
+          <div class="tag-row" id="dpack-focus-tags"></div>
+        </article>
+
+        <!-- Model Breakdown Cards -->
+        <div class="model-cards-stack">
+          <article class="model-row-card card-wrapper">
+            <div class="model-row-head">
+              <span class="model-name">SAMR-Modell (Aufgabentransformation)</span>
+              <span class="dossier-meta" id="samr-badge"></span>
+            </div>
+            <p style="margin:0;" id="model-samr-text"></p>
+            <div class="samr-ladder" id="samr-ladder"></div>
+          </article>
+
+          <article class="model-row-card">
+            <div class="model-row-head">
+              <span class="model-name">TPACK-Einbettung (Wissensdomänen)</span>
+              <span class="dossier-meta" id="tpack-badge"></span>
+            </div>
+            <p style="margin:0;" id="model-tpack-text"></p>
+          </article>
+
+          <article class="model-row-card">
+            <div class="model-row-head">
+              <span class="model-name">DPACK &amp; Dagstuhl-Dreieck (Kultur der Digitalität)</span>
+              <span class="dossier-meta" id="dpack-badge"></span>
+            </div>
+            <p style="margin:0;" id="model-dpack-text"></p>
+          </article>
+        </div>
+      </div>
+
+      <!-- Concrete Teaching Steps -->
+      <div>
+        <div class="dossier-bar" style="margin-top: var(--space-sm);">
+          <div class="dossier-bar-left">
+            <span class="dossier-meta">Konkrete Arbeitsschritte im Unterricht</span>
+          </div>
+          <span class="dossier-meta" id="phases-meta">4-Phasen-Verlaufsplan</span>
+        </div>
+        <div class="phases-grid" id="phases-grid"></div>
+      </div>
+
+      <!-- Roles & Practice Tips -->
+      <div class="card-grid-2">
+        <article class="detail-card">
+          <div class="detail-card-head">
+            <div class="detail-card-title-wrap">
+              <i data-lucide="users" class="detail-icon" aria-hidden="true"></i>
+              <h3 class="card-heading">Rolle der Lehrkraft &amp; Schülerinnen/Schüler</h3>
+            </div>
+            <span class="dossier-meta">Rollenwechsel</span>
+          </div>
+          <div style="display:grid; gap: var(--space-sm);">
+            <div>
+              <div class="field-label" style="margin-bottom: var(--space-xs);">Lehrkraft</div>
+              <ul class="detail-list" id="role-teacher"></ul>
+            </div>
+            <div style="border-top: 1px solid var(--outline-variant); padding-top: var(--space-sm);">
+              <div class="field-label" style="margin-bottom: var(--space-xs);">Schülerinnen &amp; Schüler</div>
+              <ul class="detail-list" id="role-students"></ul>
+            </div>
+          </div>
+        </article>
+
+        <article class="detail-card">
+          <div class="detail-card-head">
+            <div class="detail-card-title-wrap">
+              <i data-lucide="lightbulb" class="detail-icon" aria-hidden="true"></i>
+              <h3 class="card-heading">Praxistipps, Forschung &amp; Haltungsreflexion</h3>
+            </div>
+            <span class="dossier-meta">Erfahrungswerte</span>
+          </div>
+          <ul class="detail-list" id="practice-tips"></ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 03: COMPARISON CHART & SCHOOL NOTES -->
+    <section class="analysis-section" aria-label="Szenario-Vergleich und eigene Planungsnotizen">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="index-num">03</span>
+          <h2 class="section-heading">Szenario-Profil im Vergleich &amp; Planungsnotizen</h2>
+        </div>
+        <span class="dossier-meta">Skala 1–5 · Gespeichert im Arbeitsbereich</span>
+      </div>
+
+      <div class="bottom-grid">
+        <article class="figure-card">
+          <div style="display:flex; justify-content:space-between; align-items:baseline; gap:var(--space-sm); margin-bottom:var(--space-sm);">
+            <h3 class="card-heading">Anforderungs- &amp; Wirkungsprofil aller 6 Szenarien</h3>
+            <span class="dossier-meta">Aktives Szenario hervorgehoben</span>
+          </div>
+          <div class="chart-container">
+            <canvas id="comparison-chart" aria-label="Vergleichsdiagramm der sechs medienpädagogischen Szenarien"></canvas>
+          </div>
+        </article>
+
+        <article class="figure-card" style="justify-content: space-between;">
+          <div style="display:grid; gap:var(--space-sm);">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm);">
+              <h3 class="card-heading">Schulinterne Notizen zum Szenario</h3>
+              <span class="dossier-meta" id="notes-scenario-label"></span>
+            </div>
+            <label class="field-label" for="school-notes">Geplante Umsetzung, Fachschafts-Absprachen &amp; offene Beschaffungen</label>
+            <textarea class="notes-textarea" id="school-notes" placeholder="Halten Sie hier Beschlüsse für die Fachkonferenz, benötigte Lizenzen oder Zuständigkeiten (mBdB/iBdB, Schulträger) fest…" oninput="updateNotes(this.value)"></textarea>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm); margin-top:var(--space-sm);">
+            <span class="inline-feedback" id="notes-feedback"></span>
+            <span class="dossier-meta" id="notes-count">0 Zeichen</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- SOURCES -->
+    <footer class="sources-footer">
+      <strong>Quellengrundlage:</strong> VOTUM 2025/2026 zur IT-Ausstattung bayerischer Schulen (Bayerisches Staatsministerium für Unterricht und Kultus / Beraterkreis IT-Ausstattung); Leitlinien zur IT-Ausstattung von Schulen (LISA Sachsen-Anhalt); Medienentwicklungsplan &amp; FiBS/Vodafone-Stiftung-Studie zum DigitalPakt 2.0; Grundbegriffe der Mediendidaktik (Landesmedienzentrum Baden-Württemberg); SAMR-Unterrichtsplanung (IQES); TPACK, SAMR &amp; Bloom (TUM Toolbox Lehrerbildung); Vom TPACK- zum DPACK-Modell sowie ChatGPT &amp; DSGVO (Unterrichten Digital); Flipped Teaching, ICAP &amp; Gamification (IHF Bayern, Prof. Dr. M. Sailer); Effektive digitale Unterrichtsmethoden (Lehrer Leitfaden); Methodensammlung zur medienpädagogischen Haltungsentwicklung (Conceptopia NRW); Forschungsberichte zu Medienpädagogik &amp; technischer Ausstattung.
+    </footer>
+  </main>
+
+  <api-shim></api-shim>
+
+  <script>
+    // =========================================================================
+    // SCENARIO DATASET (Grounded in provided German educational sources)
+    // =========================================================================
+    const SCENARIOS = {
+      flipped: {
+        id: `flipped`,
+        code: `01`,
+        name: `Flipped Classroom`,
+        samrTag: `Augmentation → Modification`,
+        teaser: `Theorie-Input asynchron zu Hause per Lernvideo; Präsenzzeit für Übung, Beratung und Peer-Diskussion.`,
+        samrLevel: 3,
+        samrLabel: `Modification (Umgestaltung)`,
+        samrSub: `Präsenzzeit wird von Instruktion zu aktivem Coaching verlagert`,
+        icapLabel: `Konstruktiv / Interaktiv`,
+        icapSub: `Stärkerer Lerneffekt bei Überprüfung der Vorbereitung`,
+        dsgvoLevel: `Mittel`,
+        dsgvoSub: `Lernplattform (LMS) ohne Schüler-Tracking nötig`,
+        scores: { infra: 3, dsgvo: 3, samr: 3, icap: 4 },
+        hardware: [
+          `Mobile Endgeräte (Tablets oder Notebooks) für die Präsenzphase zur individuellen Bearbeitung von Aufgaben`,
+          `Zugriff auf ein Endgerät zu Hause für den Theorie-Input — bei fehlendem Privatgerät Ausgleich über schulischen Leihgerätepool`,
+          `Lehrkraft-Endgerät mit Mikrofon/Headset und ggf. Tablet mit induktivem Stift zur Erstellung eigener Erklärvideos`,
+          `Digitale Großbilddarstellung im Klassenzimmer zur gemeinsamen Besprechung von Ergebnissen aus der Vorbereitungsphase`
+        ],
+        hardwareTags: [`Schüler-Tablets/Notebooks`, `Leihgerätepool`, `Stift-Input (Lehrkraft)`],
+        infra: [
+          `Stabiles Schul-WLAN für den gleichzeitigen Abruf von Quizzen und Arbeitsmaterialien in der Präsenz-Übungsphase`,
+          `Physische Trennung zwischen Verwaltungsnetz und pädagogischem Netz gemäß LISA-Leitlinien`,
+          `Zentrale Cloud- oder LMS-Anbindung (z. B. BayernCloud Schule oder Schul-Cloud) für den zeitunabhängigen Zugriff von zu Hause`,
+          `Ausreichende Upload-Bandbreite oder komprimierte Videoformate, damit Ladezeiten zu Hause nicht zur Hürde werden`
+        ],
+        infraTags: [`LMS-Cloud-Zugang`, `Netztrennung`, `Stabiles WLAN`],
+        software: [
+          `Datenschutzkonforme Lernplattform (z. B. LearningView, BayernCloud Schule, Schul-Cloud) für Materialverteilung und Eingangsquiz`,
+          `Video-Hosting innerhalb des geschützten LMS statt werbefinanzierter Drittplattformen mit Tracking`,
+          `Bei schuleigenen Geräten: MDM-System zur zentralen Bereitstellung der Lern-Apps und WLAN-Konfiguration`,
+          `Bei heterogenen Endgeräten: konsequent auf browserbasierte Werkzeuge und offene Formate setzen`
+        ],
+        softwareTags: [`LearningView / LMS`, `MDM-App-Rollout`, `Browserbasiert`],
+        dsgvo: [
+          `Kein Zwang zur Anlage privater Konten auf externen Video- oder Quizportalen für Minderjährige`,
+          `Erklärvideos datensparsam im schulischen LMS ablegen; keine Verhaltensanalyse außerhalb des pädagogischen Auftrags`,
+          `Bei Nutzung von Videokonferenz-Sprechstunden auf datensparsame Dienste (z. B. ByCS-ViKo oder DFN) achten`,
+          `Transparente Information der Erziehungsberechtigten über erwartete häusliche Gerätezeit und Unterstützungsangebote`
+        ],
+        dsgvoTags: [`EU-DSGVO`, `Kein Drittanbieter-Tracking`, `Bildungsgerechtigkeit`],
+        dpackWeights: { ck: 85, pk: 90, tk: 70, dagstuhlTech: 65, dagstuhlSoc: 70, dagstuhlUse: 90 },
+        dpackFocusTags: [`Fokus: Anwendungsbezug`, `Steuerung über LMS`, `Selbstreguliertes Lernen`],
+        samrText: `Das klassische Phasenmodell wird umgedreht: Die bloße Bereitstellung eines Videos ersetzt zunächst den Lehrervortrag (Augmentation), erst die dadurch gewonnene aktive Vertiefungs- und Feedbackzeit im Unterricht gestaltet den Lernprozess strukturell um (Modification).`,
+        tpackText: `Verknüpft Pädagogisches Wissen (Differenzierung, individuelle Beratung) mit Technologischem Wissen (LMS, Video-Strukturierung) zu starkem TPK. Die Lernvideos müssen fachdidaktisch (PCK) sauber auf Kernkonzepte verdichtet sein.`,
+        dpackText: `Erfordert neben rein technischem Wissen Digitalitätskompetenz: Wie verändern sich Lernräume, Hausaufgabenkultur und die Eigenverantwortung von Lernenden? Im Dagstuhl-Dreieck steht besonders die anwendungsbezogene Perspektive (wie nutze ich digitale Formate zum Lernen?) im Zentrum.`,
+        phases: [
+          { nr: `01`, title: `Individuelle Vorbereitung (zu Hause)`, duration: `15–20 Min.`, body: `Schülerinnen und Schüler erarbeiten die theoretischen Grundlagen anhand eines kurzen Lernvideos oder strukturierten Digitaltextes im eigenen Tempo.`, tools: `LMS / Lernvideo` },
+          { nr: `02`, title: `Vorbereitungscheck & Einstieg`, duration: `10 Min.`, body: `Kurzes digitales Eingangsquiz zu Beginn der Stunde deckt Verständnisfragen auf und sichert verbindlich die Vorbereitung.`, tools: `LMS-Quiz (anonym/geschützt)` },
+          { nr: `03`, title: `Vertiefung & Anwendung in Präsenz`, duration: `25–30 Min.`, body: `Lernende bearbeiten praxisnahe Aufgaben, üben gemeinsam und erhalten gezielte Einzel- oder Kleingruppenberatung.`, tools: `Arbeitsblätter / Tablets` },
+          { nr: `04`, title: `Sicherung & Reflexion`, duration: `10 Min.`, body: `Zentrale Erkenntnisse werden auf der Großbilddarstellung gesichert und Lernstrategien für die nächste Input-Phase reflektiert.`, tools: `Großbilddisplay / Tafel` }
+        ],
+        roleTeacher: [
+          `Kuratiert oder produziert präzise, fachdidaktisch strukturierte Input-Einheiten statt Frontalvortrag in voller Klassenstärke`,
+          `Agieren als Lerncoach in der Präsenzphase: diagnostiziert Engpässe anhand des Eingangsquiz und berät individuell`
+        ],
+        roleStudents: [
+          `Steuern das Lerntempo bei der Theorie-Erarbeitung selbst (Pause, Wiederholung, eigene Notizen)`,
+          `Nutzen die Präsenzzeit für aktives Anwenden, Nachfragen und kooperatives Lösen komplexerer Probleme`
+        ],
+        tips: [
+          `Empirischer Befund (Sailer / Låg & Sæle): Der positive Effekt von Flipped Classroom steigt deutlich, wenn die häusliche Vorbereitung über ein kurzes Eingangsquiz überprüft wird.`,
+          `Videos kurz halten (max. 6–8 Minuten) und mit konkreten Leitfragen oder Reflexionsaufträgen koppeln.`,
+          `Für Familien ohne geeignetes Endgerät verlässlich Leihgeräte oder schulische Lernzeiten vorhalten.`
+        ],
+        checklist: [
+          { id: `fl-1`, title: `LMS-Zugang für alle SuS eingerichtet`, meta: `Software & Datenschutz` },
+          { id: `fl-2`, title: `Leihgeräte-Regelung für häusliche Nutzung geklärt`, meta: `Teilhabe & Ausstattung` },
+          { id: `fl-3`, title: `Kurzes Eingangsquiz zur Vorbereitungsprüfung erstellt`, meta: `Didaktik (Sailer-Befund)` },
+          { id: `fl-4`, title: `Videos ohne externe Tracking-Portale gehostet`, meta: `DSGVO-Konformität` }
+        ]
+      },
+
+      maker: {
+        id: `maker`,
+        code: `02`,
+        name: `Maker Education`,
+        samrTag: `Modification → Redefinition`,
+        teaser: `Handlungsorientiertes Tüfteln und Konstruieren (Mikrocontroller, 3D-Druck, Robotik) zur Förderung von Selbstwirksamkeit.`,
+        samrLevel: 4,
+        samrLabel: `Redefinition (Neubelegung)`,
+        samrSub: `Physisch-digitale Prototypen wären ohne digitale Werkzeuge nicht denkbar`,
+        icapLabel: `Konstruktiv / Interaktiv`,
+        icapSub: `Learning by Doing stärkt Selbstwirksamkeit & Empowerment`,
+        dsgvoLevel: `Standard bis Mittel`,
+        dsgvoSub: `Offline/lokale Software möglich; RISU-Sicherheit zentral`,
+        scores: { infra: 4, dsgvo: 2, samr: 5, icap: 5 },
+        hardware: [
+          `Notebooks oder Tablets mit USB-/Bluetooth-Schnittstellen zur Programmierung von Mikrocontrollern oder Robotik-Kits`,
+          `Makerspace-Hardware: Mikrocontroller, Sensorik, ggf. 3D-Drucker oder Schneideplotter nach fachlichem Bedarf`,
+          `Ausreichend Stromanschlüsse, sichere Verwahrung (Ladeschränke) und hochstromfähige USB-C-Kabel bei Ladeströmen über 3 A`,
+          `Digitale Großbilddarstellung und Dokumentenkamera zum Zeigen von Schaltungen, Bauteilen und Live-Code`
+        ],
+        hardwareTags: [`Mikrocontroller / 3D-Druck`, `Dokumentenkamera`, `Sichere Verwahrung`],
+        infra: [
+          `Separate Werk-/Fachraum-Ausstattung mit geschütztem lokalen Netzwerk oder dediziertem Makerspace-WLAN`,
+          `Physische Trennung von pädagogischem Netz und Verwaltungsnetz; bei 3D-Druckern lokale Ansteuerung statt offener Cloud`,
+          `Einhaltung der baulichen und lüftungstechnischen Vorgaben gemäß Richtlinie zur Sicherheit im Unterricht (RISU)`,
+          `Verlässliche Wartung und Support-Zuständigkeit durch Schulträger sowie First-Level-Qualifizierung vor Ort`
+        ],
+        infraTags: [`RISU-Sicherheit`, `Lokales Netz / USB`, `Fachraum-Strom`],
+        software: [
+          `Programmier- und CAD-Umgebungen (vorzugsweise lokal installierbar oder offlinefähig, z. B. Open-Source-Editoren)`,
+          `Gerätemanagement (MDM) für schuleigene Sets zur schnellen Rücksetzung und Bereitstellung von Entwicklungsumgebungen`,
+          `Lernplattform zur Dokumentation von Baufortschritten, Schaltplänen und Fehlerprotokollen (E-Portfolio)`,
+          `Bei heterogenen Schülergeräten browserbasierte Programmierumgebungen ohne Treiberkonflikte bevorzugen`
+        ],
+        softwareTags: [`Offline-fähige Editoren`, `MDM-Reset`, `E-Portfolio`],
+        dsgvo: [
+          `RISU-Sicherheitsbestimmungen beim Betrieb von 3D-Druckern, Lasercuttern oder Lötstationen zwingend einhalten`,
+          `Bevorzugung offener, werbefreier Softwarelösungen ohne Cloud-Registrierungspflicht für Schülerinnen und Schüler`,
+          `Beim Fotografieren oder Filmen von Prototypen darauf achten, dass keine Personen ungenehmigt im Bild sind`,
+          `Ergonomie, Gewährleistung (mind. 36 Monate) und Umweltstandards (Blauer Engel / TCO) bei Hardwarebeschaffung prüfen`
+        ],
+        dsgvoTags: [`RISU-Pflicht`, `Ohne Cloud-Account`, `Offene Standards`],
+        dpackWeights: { ck: 80, pk: 85, tk: 90, dagstuhlTech: 95, dagstuhlSoc: 70, dagstuhlUse: 85 },
+        dpackFocusTags: [`Fokus: Technologisches Wissen`, `Handlungsorientierung`, `Selbstwirksamkeit`],
+        samrText: `Maker Education erreicht die Stufen Modification und Redefinition: Lernende entwerfen, testen und iterieren reale physisch-digitale Artefakte (z. B. Messstationen, 3D-Objekte), was mit rein analogen Papieraufgaben nicht realisierbar wäre.`,
+        tpackText: `Fordert ein hohes Zusammenspiel aus Technologischem und Fachlichem Wissen (TCK — z. B. Sensorik in Physik/Bio/Mathe) sowie offener Projekt-Pädagogik (PK) zum konstruktiven Umgang mit Fehlern und Iterationen.`,
+        dpackText: `Das Dagstuhl-Dreieck wird unmittelbar greifbar: Lernende durchschauen die technologische Funktionsweise („Wie funktioniert das System?“), erleben Anwendungsgrenzen und reflektieren gesellschaftliche Folgen (Nachhaltigkeit, Reparierbarkeit).`,
+        phases: [
+          { nr: `01`, title: `Problemstellung & Design-Challenge`, duration: `15 Min.`, body: `Alltagsnahe Herausforderung vorstellen, Kriterien klären und erste Skizzen im Team entwickeln.`, tools: `Skizzen / Pinnwand` },
+          { nr: `02`, title: `Prototyping & Programmierung`, duration: `40–60 Min.`, body: `Lernende bauen Schaltungen, konstruieren 3D-Teile oder schreiben Code in iterativen Testschleifen.`, tools: `Mikrocontroller / CAD` },
+          { nr: `03`, title: `Debugging & Peer-Feedback`, duration: `15–20 Min.`, body: `Teams testen gegenseitig ihre Prototypen, dokumentieren Fehlerursachen und optimieren ihre Lösung.`, tools: `Dokumentenkamera / Tablet` },
+          { nr: `04`, title: `Präsentation & Reflexion`, duration: `15 Min.`, body: `Vorstellung der fertigen Artefakte und Reflexion über Lösungswege, Teamarbeit und technische Grenzen.`, tools: `Großbilddisplay / Portfolio` }
+        ],
+        roleTeacher: [
+          `Schafft einen sicheren Experimentier- und Fehlerraum; sichert Arbeitsschutz (RISU) und Materialverfügbarkeit`,
+          `Leitet nicht kleinschrittig an, sondern unterstützt durch gezielte Impulse bei Fehlersuche und Projektstrukturierung`
+        ],
+        roleStudents: [
+          `Übernehmen Verantwortung für Designentscheidungen, Prototyping, Fehlersuche und Arbeitsteilung im Team`,
+          `Erleben Selbstwirksamkeit durch greifbare Ergebnisse statt rein passivem Medienkonsum`
+        ],
+        tips: [
+          `Mit kleinen, robusten Standard-Kits starten und vorab eine Sicherheitsunterweisung (RISU) verbindlich dokumentieren.`,
+          `Fehlerkultur explizit einplanen: Ein separates „Scheiter- & Lernprotokoll“ entlastet leistungsschwächere Teams.`,
+          `Nachhaltigkeit beachten: Bauteile wiederverwenden, Open-Source-Werkzeuge bevorzugen und auf Reparierbarkeit achten.`
+        ],
+        checklist: [
+          { id: `mk-1`, title: `RISU-Sicherheitsunterweisung & Raumaufsicht geklärt`, meta: `Sicherheit (VOTUM)` },
+          { id: `mk-2`, title: `Software/Treiber auf allen Arbeitsgeräten vorab getestet`, meta: `IT-Vorbereitung` },
+          { id: `mk-3`, title: `Sichere Verwahrung & Lademanagement vorhanden`, meta: `Hardware-Pflege` },
+          { id: `mk-4`, title: `Ersatzteile & Fehlerprotokoll-Vorlage bereitgestellt`, meta: `Unterrichtspraxis` }
+        ]
+      },
+
+      gamification: {
+        id: `gamification`,
+        code: `03`,
+        name: `Gamification`,
+        samrTag: `Augmentation → Modification`,
+        teaser: `Spielerische Mechanismen (Edu Breakouts, Quizze, Quests) zur gezielten Aktivierung und Wissensvertiefung.`,
+        samrLevel: 3,
+        samrLabel: `Augmentation / Modification`,
+        samrSub: `Unmittelbares Feedback und verzweigte Lernpfade statt starrer Arbeitsblätter`,
+        icapLabel: `Aktiv bis Interaktiv`,
+        icapSub: `Kleine bis mittlere Lerneffekte; Motivation oft kurzfristig`,
+        dsgvoLevel: `Mittel bis Hoch`,
+        dsgvoSub: `Vorsicht bei US-Quiztools; anonyme Pseudonyme/Freigaben nutzen`,
+        scores: { infra: 3, dsgvo: 4, samr: 3, icap: 4 },
+        hardware: [
+          `1:1-Endgeräte oder Team-Tablets (Zweier-/Dreiergruppen fördern Kommunikation bei Edu Breakouts)`,
+          `Digitale Großbilddarstellung für Live-Leaderboards, Countdown-Timer oder gemeinsame Rätselauflösungen`,
+          `Ausreichende Tonwiedergabe im Klassenzimmer (Soundbar/Lautsprecher) für Audio-Hinweise oder Hörverständnis-Quests`,
+          `Kombination mit analogen Elementen (Schlösser, QR-Karten) bei hybriden Escape-Games ohne hohen Geräteverschleiß`
+        ],
+        hardwareTags: [`Team-Tablets`, `Großbild & Audio`, `Hybrid QR/Analog`],
+        infra: [
+          `Gleichzeitiger WLAN-Zugriff vieler Geräte erforderlich — bei Live-Quizzen müssen alle Clients stabil antworten können`,
+          `Bei schulischem Basis-WLAN eher asynchrone Stationen-Quests (zeitlich versetzte Abrufe) statt synchroner Massen-Quizze nutzen`,
+          `Zuverlässige Anbindung an zentrale Lernplattform oder schuleigenen Server für digitale Escape-Räume`,
+          `Webfilter vorab prüfen, damit genutzte Rätsel- oder H5P-Seiten nicht während der Stunde blockiert werden`
+        ],
+        infraTags: [`Stabile Clients`, `Webfilter-Check`, `Stationenbetrieb`],
+        software: [
+          `Datenschutzfreundliche Quiz- und H5P-Autorenwerkzeuge innerhalb des LMS (z. B. BayernCloud Schule / LearningView)`,
+          `Strukturierte Spielmechaniken (Punkte, Levels, Badges, Storyline) statt unüberlegter Dauer-Ranglisten`,
+          `Tool-Konstanz einhalten: Nach Einarbeitung in ein verlässliches Tool mindestens 2–3 Schuljahre dabei bleiben`,
+          `Bei MDM-verwalteten Geräten Kiosk-/Geführten Modus prüfen, um Ablenkungen während des Spiels zu minimieren`
+        ],
+        softwareTags: [`H5P / LMS-Quiz`, `Tool-Konstanz`, `MDM-Fokusmodus`],
+        dsgvo: [
+          `Keine Klar-Namen oder verpflichtenden Schüler-Accounts auf kommerziellen Quiz-Plattformen verlangen`,
+          `Pseudonyme, Teamnamen oder Sitzungscodes ohne dauerhafte Profilbildung verwenden`,
+          `Öffentliche Ranglisten sensibel einsetzen — soziale Beschämung leistungsschwächerer SuS vermeiden`,
+          `Auf Werbefreiheit und Verzicht auf In-App-Tracking achten (orientiert an LISA-Kriterien zu Werbefreiheit)`
+        ],
+        dsgvoTags: [`Pseudonyme / Codes`, `Werbefreiheit`, `Kein Profil-Tracking`],
+        dpackWeights: { ck: 75, pk: 90, tk: 65, dagstuhlTech: 55, dagstuhlSoc: 75, dagstuhlUse: 85 },
+        dpackFocusTags: [`Fokus: Pädagogik (PK)`, `Motivationspsychologie`, `Spielmechanismen reflektieren`],
+        samrText: `Während ein simples Online-Quiz nur ein analoges Arbeitsblatt mit Sofort-Feedback erweitert (Augmentation), erlauben verzweigte Edu Breakouts oder adaptive Quests neue Aufgabenformate (Modification), bei denen Lösungsschritte aufeinander aufbauen.`,
+        tpackText: `Erfordert präzises pädagogisches Wissen (PK) über intrinsische vs. extrinsische Motivation: Spielmechaniken müssen eng an den Fachinhalt (CK) gekoppelt sein (inhaltliche Gamification), damit nicht nur Punkte gejagt werden.`,
+        dpackText: `Schult Digitalitätskompetenz über das Thema hinaus: Schülerinnen und Schüler reflektieren im Dagstuhl-Dreieck (gesellschaftlich-kulturell), wie Belohnungssysteme, Streaks und Punktedesign menschliches Verhalten steuern.`,
+        phases: [
+          { nr: `01`, title: `Narrativer Einstieg & Zielklärung`, duration: `5–10 Min.`, body: `Rahmengeschichte (Quest/Escape-Mission), Spielregeln und das konkrete Lernziel transparent machen.`, tools: `Großbild / Story-Impuls` },
+          { nr: `02`, title: `Spiel- & Rätselphase`, duration: `20–25 Min.`, body: `Lernende lösen fachliche Aufgaben, schalten Hinweise frei und vertiefen Inhalte im eigenen oder Team-Tempo.`, tools: `H5P / Edu Breakout / Quiz` },
+          { nr: `03`, title: `Finale Lösung & Sicherung`, duration: `10 Min.`, body: `Erreichen des Spielziels, gemeinsame Auflösung kritischer Rätselschritte und fachliche Systematisierung.`, tools: `LMS / Tafelbild` },
+          { nr: `04`, title: `Meta-Reflexion`, duration: `5–10 Min.`, body: `Kurze Auswertung: Was wurde fachlich gelernt und welche Spielmechanik hat motiviert oder abgelenkt?`, tools: `Unterrichtsgespräch` }
+        ],
+        roleTeacher: [
+          `Designt klare Lernziele hinter der Spielmechanik und bleibt konsequent bei maximal einem größeren Gamification-Element pro Einheit`,
+          `Vermerkt das Spiel sichtbar im Verlaufsplan und moderiert bei Wettbewerbselementen fair und lernförderlich`
+        ],
+        roleStudents: [
+          `Arbeiten zielorientiert, motiviert und häufig kooperativ in Teams an der Lösung komplexer Aufgaben`,
+          `Entwickeln in fortgeschrittenen Phasen (z. B. vor Ferien) eigene Quiz- oder Breakout-Elemente für Mitschüler`
+        ],
+        tips: [
+          `Praxisregel (Lehrer Leitfaden): Nur ein größeres Gamification-Projekt pro Unterrichtseinheit einsetzen, damit der Reiz etwas Besonderes bleibt.`,
+          `Forschungsbefund (Sailer / Wouters): Motivationseffekte sind oft kurzfristig — Gamification gezielt zur Aktivierung in der Übungs- oder Flipped-Vorbereitungsphase nutzen.`,
+          `Spielelemente auch gemeinsam mit der Klasse erstellen und über 2–3 Schuljahre hinweg im selben bewährten Tool wiederverwenden.`
+        ],
+        checklist: [
+          { id: `gm-1`, title: `Tool ohne Schüler-Registrierung (Code/Pseudonym) gewählt`, meta: `DSGVO & Datenschutz` },
+          { id: `gm-2`, title: `Lernziel klar vor Spielmechanik priorisiert`, meta: `Didaktik` },
+          { id: `gm-3`, title: `Webfilter & gleichzeitige WLAN-Last vorab geprüft`, meta: `Infrastruktur` },
+          { id: `gm-4`, title: `Sicherung des Fachwissens nach Spielende eingeplant`, meta: `Methodik` }
+        ]
+      },
+
+      ai: {
+        id: `ai`,
+        code: `04`,
+        name: `KI im Unterricht`,
+        samrTag: `Modification → Redefinition`,
+        teaser: `Datenschutzkonformer Einsatz von Sprachmodellen und KI-Feedback-Assistenz (z. B. fobizz, SchulKI, Fiete.AI).`,
+        samrLevel: 4,
+        samrLabel: `Modification / Redefinition`,
+        samrSub: `Personalisiertes Feedback & Dialogpartner auf Knopfdruck`,
+        icapLabel: `Konstruktiv / Interaktiv`,
+        icapSub: `Erfordert kritisches Denken & Prompt-Reflexion der Lernenden`,
+        dsgvoLevel: `Sehr hoch`,
+        dsgvoSub: `Direkte ChatGPT-Nutzung für Minderjährige unzulässig — API-Schutz nötig`,
+        scores: { infra: 3, dsgvo: 5, samr: 4, icap: 4 },
+        hardware: [
+          `Texteingabefähige Endgeräte (Notebooks oder Tablets mit Tastatur) erleichtern strukturierte Prompts und Textüberarbeitung`,
+          `Auch mit Leihgerätepool oder Zweiergruppen (Peer-Prompting) pädagogisch sehr wirksam umsetzbar`,
+          `Großbilddarstellung für gemeinsames Prompt-Engineering und Live-Fehleranalyse („Halluzinationen gemeinsam prüfen“)`,
+          `Barrierefreiheit mitdenken: Bildschirmleseprogramme oder Sprach-zu-Text-Funktionen für inklusive Settings (Medienentwicklungsplan)`
+        ],
+        hardwareTags: [`Tastatur-Empfehlung`, `Peer-Prompting`, `Inklusions-Tools`],
+        infra: [
+          `Zuverlässige Internetanbindung (vorzugsweise Glasfaser) zur Abfrage der geschützten API-Schnittstellen`,
+          `Geringe lokale Rechenlast auf Schülerendgeräten, da die Modellberechnung serverseitig über geprüfte Schul-Instanzen läuft`,
+          `Klare Webfilter-Freigabe für die schulisch zugelassenen KI-Plattformen bei gleichzeitiger Sperrung ungeschützter Consumer-Dienste`,
+          `Physische Trennung von pädagogischem Netz und Verwaltungsnetz zur Absicherung sensibler Schülerdaten`
+        ],
+        infraTags: [`API-Zugriff`, `Webfilter-Whitelist`, `Geringe Client-Last`],
+        software: [
+          `Geschützte Schul-KI-Plattformen mit API-Zugriff ohne Datenweitergabe zu Trainingszwecken: z. B. fobizz KI-Klassenräume, SchulKI (Freigabeschlüssel, Bilderstellung, Aufgabenkontrolle), Fiete.AI (Feedback-Assistenz) oder Telli`,
+          `Plattformunabhängige Browser-Nutzung funktioniert zuverlässig auch in heterogenen BYOD-Umgebungen`,
+          `Einbindung in das bestehende Schul-LMS zur Aufgabenstellung und Dokumentation der KI-Nutzung`,
+          `MDM-Steuerung nur für Browser-Lesezeichen oder Verhinderung nicht freigegebener KI-Apps auf schuleigenen Tablets`
+        ],
+        softwareTags: [`fobizz / SchulKI`, `Fiete.AI / Telli`, `Freigabeschlüssel`],
+        dsgvo: [
+          `Direkte Nutzung regulärer ChatGPT-Konten im Unterricht ist insbesondere mit Minderjährigen datenschutzrechtlich problematisch bzw. untersagt`,
+          `Zwingend geschützte Plattformen mit Auftragsverarbeitungsvertrag (AVV), ohne Schüler-Logins (Freigabeschlüssel) und ohne Eingabe personenbezogener Daten`,
+          `EU AI Act & KMK-Kompetenzrahmen (KI-Update) beachten: Transparenz über KI-Einsatz, Urheberrecht und Kennzeichnungspflicht`,
+          `Keine Eingabe von Klarnamen, Noten oder sensiblen Förderdiagnosen in generative KI-Systeme`
+        ],
+        dsgvoTags: [`AVV & API-Schutz`, `Keine Klarnamen`, `EU AI Act / KMK`],
+        dpackWeights: { ck: 80, pk: 85, tk: 90, dagstuhlTech: 90, dagstuhlSoc: 95, dagstuhlUse: 90 },
+        dpackFocusTags: [`Fokus: AI-PACK & Ethik`, `Quellenkritik`, `Datenschutz-Sensibilität`],
+        samrText: `KI-Assistenz ermöglicht personalisiertes Schreib- und Lernfeedback in Echtzeit (Modification) sowie simulierte Rollenspiele, Gegenargumente oder adaptive Lernhilfen, die vor Sprachmodellen nicht verfügbar waren (Redefinition).`,
+        tpackText: `Erfordert die Weiterentwicklung zu AI-PACK: Lehrkräfte müssen nicht nur die Fachinhalte (CK) beherrschen, sondern auch typische Fehlkonzepte und Halluzinationen von Sprachmodellen im Fachgebiet (TCK) antizipieren.`,
+        dpackText: `Alle drei Seiten des Dagstuhl-Dreiecks sind zentral: Wie funktionieren Wahrscheinlichkeitsmodelle (technologisch)? Welche Verzerrungen, Urheberrechts- und Machtfragen entstehen (gesellschaftlich-kulturell)? Wie formuliere und prüfe ich Prompts (anwendungsbezogen)?`,
+        phases: [
+          { nr: `01`, title: `Vorwissen aktivieren (ohne KI)`, duration: `10 Min.`, body: `Eigene Hypothesen, Kriterien oder Textentwürfe ohne KI-Hilfe entwickeln, um eigenständiges Denken zu sichern.`, tools: `Analog / LMS-Notiz` },
+          { nr: `02`, title: `Gezieltes Prompting im geschützten Raum`, duration: `15–20 Min.`, body: `Über Freigabeschlüssel in SchulKI oder fobizz KI-Klassenraum gezielte Rückmeldungen, Gegenpositionen oder Strukturhilfen einholen.`, tools: `fobizz / SchulKI / Fiete.AI` },
+          { nr: `03`, title: `Kritische Prüfung & Überarbeitung`, duration: `15 Min.`, body: `KI-Ausgaben faktisch gegen Fachquellen prüfen, Halluzinationen markieren und das eigene Produkt begründet überarbeiten.`, tools: `Fachbuch / Checkliste` },
+          { nr: `04`, title: `Transparenz & Meta-Reflexion`, duration: `5–10 Min.`, body: `Dokumentieren, wo die KI geholfen hat, wo sie geirrt hat und welche Eingaben aus Datenschutzgründen tabu waren.`, tools: `KI-Nutzungsprotokoll` }
+        ],
+        roleTeacher: [
+          `Stellt geschützte KI-Räume per Freigabeschlüssel bereit und schult aktiv Quellenkritik sowie Prompt-Kompetenz`,
+          `Passt Aufgabenformate und Prüfungsleistungen an (Prozessbewertung statt reiner Produktabgabe)`
+        ],
+        roleStudents: [
+          `Nutzen KI als reflektierten Sparringspartner oder Feedback-Assistenten — nicht als unkontrollierten Textgenerator`,
+          `Übernehmen Verantwortung für Faktenprüfung, Eigenleistung und Einhaltung von Datenschutzregeln`
+        ],
+        tips: [
+          `Vorab eine gemeinsame Schul-Vereinbarung („Was darf in den Prompt, was niemals?“) im Kollegium abstimmen (KURS-Prozess).`,
+          `Erste KI-Versuche im Klassenverband über die Großbilddarstellung moderieren, bevor SuS eigenständig arbeiten.`,
+          `Feedback-Assistenten wie Fiete.AI gezielt für formatives Zwischenfeedback einsetzen, um die Lehrkraft zu entlasten.`
+        ],
+        checklist: [
+          { id: `ai-1`, title: `DSGVO-konforme Schul-Instanz (z. B. fobizz, SchulKI) freigegeben`, meta: `Datenschutz (Pflicht)` },
+          { id: `ai-2`, title: `Zugang ohne private Schüler-Accounts (Freigabeschlüssel) gesichert`, meta: `Minderjährigenschutz` },
+          { id: `ai-3`, title: `Regeln zu Klarnamen & Kennzeichnung mit Klasse vereinbart`, meta: `EU AI Act / KMK` },
+          { id: `ai-4`, title: `Fakten-Check & Eigenleistungs-Phase im Verlaufsplan verankert`, meta: `Didaktik` }
+        ]
+      },
+
+      collab: {
+        id: `collab`,
+        code: `05`,
+        name: `Kollaboratives Arbeiten`,
+        samrTag: `Augmentation → Modification`,
+        teaser: `Gemeinsames Erarbeiten, Strukturieren und Peer-Feedback über digitale Pinnwände, Lernplattformen und Co-Editing.`,
+        samrLevel: 3,
+        samrLabel: `Modification (Umgestaltung)`,
+        samrSub: `Synchrones Multi-User-Arbeiten und ortsunabhängiges Peer-Feedback`,
+        icapLabel: `Interaktiv (höchste Stufe)`,
+        icapSub: `Lernende bauen konstruktiv auf Beiträgen der Peers auf`,
+        dsgvoLevel: `Mittel`,
+        dsgvoSub: `Hosting in EU/Deutschland & Rechteverwaltung für Gruppenräume`,
+        scores: { infra: 4, dsgvo: 3, samr: 3, icap: 5 },
+        hardware: [
+          `Ausreichende Endgeräte (mindestens 1:2 im Tandem, besser 1:1) für gleichzeitiges Schreiben und Kommentieren`,
+          `Große Displays bei Gruppenarbeitsphasen oder drahtlose Bildspiegelung von Schülerergebnissen auf die zentrale Großbilddarstellung`,
+          `Bei schulübergreifenden oder hybriden Gruppenphasen: Headsets für störungsfreie Kommunikation`,
+          `Homogene oder heterogene Geräte problemlos nutzbar, sofern plattformübergreifende Web-Apps eingesetzt werden`
+        ],
+        hardwareTags: [`1:1 oder Tandem`, `Drahtlose Spiegelung`, `Headsets (hybrid)`],
+        infra: [
+          `Hohe Gleichzeitigkeit im WLAN: Viele Clients synchronisieren in Echtzeit — ausreichende Access-Point-Dichte im Raum nötig`,
+          `Bei schwachem Basis-WLAN auf asynchrone Gruppenphasen oder leichtgewichtige Text-Kollaboration statt Medien-Uploads ausweichen`,
+          `Datenschutzkonformes Videokonferenzsystem (z. B. ByCS-ViKo oder DFN) für räumlich getrennte Projektgruppen`,
+          `Verlässliche zentrale Cloud-Speicherung statt lokaler USB-Sticks oder unstrukturierter E-Mail-Anhänge`
+        ],
+        infraTags: [`Hohe WLAN-Dichte`, `Zentrale Cloud`, `ByCS-ViKo / DFN`],
+        software: [
+          `Kollaborative Pinnwände und Plattformen: z. B. Padlet (unter Beachtung schulischer Datenschutzfreigabe), LearningView, BayernCloud Schule, Schul-Cloud oder schulisch lizenziertes M365/Teams`,
+          `Gemeinsame Text- und Mindmap-Werkzeuge mit Versionshistorie, um individuelle Beiträge nachvollziehen zu können`,
+          `Plattformübergreifende Browser-Unterstützung bei BYOD oder heterogenen Betriebssystemen (VOTUM-Empfehlung)`,
+          `MDM-Bereitstellung von Standard-Browsern und Cloud-Verknüpfungen auf schuleigenen Leihgeräten`
+        ],
+        softwareTags: [`Padlet / LMS`, `Co-Editing`, `Plattformübergreifend`],
+        dsgvo: [
+          `Einhaltung der EU-DSGVO und Prüfung internationaler Datentransfers bei US-Anbietern (Orientierungshilfe LfD beachten)`,
+          `Keine öffentlichen Pinnwand-Links ohne Passwort oder Moderationsfreigabe ins Netz stellen`,
+          `Rechte- und Rollenkonzept: Gast- oder Klassen-Codes ohne Registrierungspflicht bevorzugen`,
+          `Klare Löschfristen für gemeinsam erarbeitete Arbeitsstände nach Abschluss der Unterrichtseinheit definieren`
+        ],
+        dsgvoTags: [`EU-Hosting / AVV`, `Passwortschutz`, `Löschfristen`],
+        dpackWeights: { ck: 75, pk: 95, tk: 70, dagstuhlTech: 60, dagstuhlSoc: 85, dagstuhlUse: 90 },
+        dpackFocusTags: [`Fokus: 4K-Modell`, `Interaktives Lernen`, `Kommunikationsregeln`],
+        samrText: `Durch das parallele Arbeiten an gemeinsamen Dokumenten, Pinnwänden und formativem Peer-Feedback entsteht eine echte Umgestaltung (Modification) gegenüber dem reinen Hintereinander-Reichen analoger Plakate.`,
+        tpackText: `Verbindet Pädagogisches Wissen (kooperatives Lernen nach IQES, klare Rollenverteilung) mit Technologischem Wissen (Rechtevergabe, Moderationsfunktionen, Versionsverlauf).`,
+        dpackText: `Betont das 4K-Modell (Kommunikation, Kollaboration, Kritisches Denken, Kreativität) unter Bedingungen der Digitalität: Lernende entwickeln Netiquette, Verlässlichkeit in digitalen Teams und Umgang mit sichtbaren Bearbeitungsständen.`,
+        phases: [
+          { nr: `01`, title: `Strukturierung & Rollenvergabe`, duration: `10 Min.`, body: `Gruppen bilden, Arbeitsboard mit klaren Spalten bereitstellen und Rollen (Schreibführung, Quellenprüfung, Zeitwächter) festlegen.`, tools: `LMS / Pinnwand-Vorlage` },
+          { nr: `02`, title: `Parallele Co-Konstruktion`, duration: `20–25 Min.`, body: `Teams tragen Argumente, Quellen und Zwischenergebnisse gleichzeitig auf dem gemeinsamen Board zusammen.`, tools: `Padlet / Co-Editing` },
+          { nr: `03`, title: `Strukturiertes Peer-Feedback`, duration: `10–15 Min.`, body: `Gruppen kommentieren gezielt die Arbeit einer anderen Gruppe anhand kriteriengeleiteter Feedback-Karten.`, tools: `Kommentarfunktion / IQES` },
+          { nr: `04`, title: `Konsolidierung & Präsentation`, duration: `10 Min.`, body: `Feedback einarbeiten und ausgewählte Boards drahtlos auf der Großbilddarstellung vorstellen.`, tools: `Drahtlose Spiegelung` }
+        ],
+        roleTeacher: [
+          `Strukturiert digitale Arbeitsräume vorab (klare Vorlagen verhindern Chaos auf leeren Pinnwänden)`,
+          `Beobachtet Arbeitsprozesse über die Plattform in Echtzeit und interveniert gezielt bei stockenden Teams`
+        ],
+        roleStudents: [
+          `Knüpfen im Sinne des ICAP-Modells direkt an die Ideen der Mitschülerinnen und Mitschüler an und entwickeln sie weiter`,
+          `Übernehmen Verantwortung für gemeinsame Qualität, respektvolle Kommentarkultur und Termintreue`
+        ],
+        tips: [
+          `Pinnwand-Disziplin: Vorab definierte Spalten und farbliche Karten-Codes pro Gruppe sichern Übersichtlichkeit.`,
+          `Peer-Feedback mit konkreten Satzstartern („Gelungen finde ich…“, „Eine Rückfrage habe ich zu…“) anleiten.`,
+          `Bei instabilem WLAN offline entwerfen lassen und nur gebündelt synchronisieren.`
+        ],
+        checklist: [
+          { id: `cl-1`, title: `Kollaborationstool DSGVO-geprüft & passwortgeschützt`, meta: `Datenschutz` },
+          { id: `cl-2`, title: `Access-Point-Kapazität für gleichzeitige Nutzung ausreichend`, meta: `WLAN-Infrastruktur` },
+          { id: `cl-3`, title: `Vorstrukturierte Arbeitsvorlage & Feedback-Kriterien erstellt`, meta: `Didaktik (4K / ICAP)` },
+          { id: `cl-4`, title: `Drahtlose Bildübertragung zur Ergebnissicherung getestet`, meta: `Klassenraumtechnik` }
+        ]
+      },
+
+      multimedia: {
+        id: `multimedia`,
+        code: `06`,
+        name: `Multimediale Medienproduktion`,
+        samrTag: `Modification → Redefinition`,
+        teaser: `Aktive Produktion von Podcasts, Erklärvideos, dynamischen Visualisierungen und digitalen Portfolios.`,
+        samrLevel: 4,
+        samrLabel: `Redefinition (Neubelegung)`,
+        samrSub: `Eigenständige multimediale Erzeugnisse mit hoher kognitiver Tiefe`,
+        icapLabel: `Konstruktiv / Interaktiv`,
+        icapSub: `Dynamische Visualisierungen & Simulationen zeigen mittlere–große Effekte`,
+        dsgvoLevel: `Hoch`,
+        dsgvoSub: `Recht am eigenen Bild/Ton & Urheberrecht bei Medien zwingend klären`,
+        scores: { infra: 4, dsgvo: 4, samr: 5, icap: 5 },
+        hardware: [
+          `Tablets mit kapazitiver Touch-Erkennung und präzisem induktivem (aktivem) Stift inkl. Handballenerkennung für Sketchnotes und Erklärvideos`,
+          `Externe Mikrofone oder Headsets sowie ruhige Arbeitsnischen für Podcast- und Sprachaufnahmen`,
+          `Hochwertige Beschallungsanlage im Klassenzimmer (Soundbar/Lautsprecher) zur Präsentation der produzierten Medien`,
+          `Ausreichend lokaler Gerätespeicher sowie zentrale Lade- und Aufbewahrungsschränke für Mediensets`
+        ],
+        hardwareTags: [`Tablet + aktiver Stift`, `Mikrofone / Headsets`, `Soundbar / Großbild`],
+        infra: [
+          `Hohe Upload- und Übertragungsbandbreite im Schulnetz (Glasfaser/VLAN), da Audio- und Videodateien große Datenmengen erzeugen`,
+          `Lokales NAS-System oder leistungsfähiger schulischer Cloud-Speicher (z. B. BayernCloud Schule) für Zwischenspeicherung und Austausch`,
+          `Bei Basis-WLAN: Medienschnitt komplett lokal auf den Geräten durchführen und nur komprimierte Endprodukte abgeben`,
+          `Separater Druck-/Scan- und Präsentationszugriff für begleitende Storyboards und Produktionsmappen`
+        ],
+        infraTags: [`Hohe Bandbreite / NAS`, `Lokaler Schnitt`, `Cloud-Abgabe`],
+        software: [
+          `Intuitive, möglichst vorinstallierte oder über MDM bereitgestellte Audio-, Video- und Animationswerkzeuge (ohne Cloud-Zwang)`,
+          `Simulations- und Visualisierungssoftware (große Lerneffekte bei dynamischen Modellen nach Berney & Bétrancourt / Chernikova)`,
+          `Digitales Präsentationsportfolio im LMS zur Bündelung von Storyboard, Medienprodukt und Reflexion`,
+          `Bei heterogenen Umgebungen auf einheitliche Exportformate (MP3, MP4, PDF) achten, damit Abgabe auf dem Schul-LMS klappt`
+        ],
+        softwareTags: [`Schnitt- & Zeichen-Apps`, `Standardformate MP3/MP4`, `MDM-Verwaltung`],
+        dsgvo: [
+          `Recht am eigenen Bild und an der eigenen Stimme (Einwilligungen der Erziehungsberechtigten bei erkennbaren Aufnahmen einholen)`,
+          `Urheberrecht & Lizenzen schulen: ausschließlich lizenzfreie Musik, Bilder und Geräusche (OER / CC0) verwenden`,
+          `Verarbeitung und Schnitt bevorzugt lokal auf schuleigenen Geräten ohne Upload in ungeschützte US-Editing-Clouds`,
+          `Bereinigung von Leihgeräten (Sicherung/Reset über MDM) nach Abschluss der Projektphase, damit keine Schüleraufnahmen verbleiben`
+        ],
+        dsgvoTags: [`Recht am Bild/Ton`, `OER / Urheberrecht`, `MDM-Bereinigung`],
+        dpackWeights: { ck: 85, pk: 85, tk: 85, dagstuhlTech: 80, dagstuhlSoc: 90, dagstuhlUse: 95 },
+        dpackFocusTags: [`Fokus: Lernen mit & über Medien`, `Urheberrecht`, `Aktive Gestaltung`],
+        samrText: `Lernende wechseln vom passiven Medienkonsum zur aktiven Produktion: Erklärvideos, Podcasts oder interaktive Simulationen verlangen tiefes Durchdringen des Fachstoffs und eröffnen multimodale Ausdrucksformen (Redefinition).`,
+        tpackText: `Integriert Fachinhalt (CK — Was ist fachlich korrekt?), Mediendidaktik (PK — Wie erkläre ich verständlich?) und Medienproduktionstechnik (TK — Schnitt, Ton, Visualisierung) zu echtem TPACK.`,
+        dpackText: `Verbindet das duale System der KMK („Lernen mit Medien“ und „Lernen über Medien“): Schülerinnen und Schüler begreifen im Dagstuhl-Dreieck die Wirkmechanismen von Bildausschnitt, Tonspur, Manipulation und Urheberrecht.`,
+        phases: [
+          { nr: `01`, title: `Konzeption & Storyboard`, duration: `20 Min.`, body: `Zielgruppe festlegen, Fachinhalte prüfen und ein knappes Storyboard bzw. Skript auf Papier oder Tablet entwerfen.`, tools: `Storyboard-Vorlage / Stift` },
+          { nr: `02`, title: `Aufnahme & Produktion`, duration: `30–45 Min.`, body: `Bild-, Ton- oder Animationssequenzen aufnehmen; Fokus auf ruhige Umgebung, klare Sprache und lizenzfreie Quellen.`, tools: `Tablet / Mikrofon / Schnitt-App` },
+          { nr: `03`, title: `Schnitt, Visualisierung & Export`, duration: `25 Min.`, body: `Material strukturieren, dynamische Visualisierungen ergänzen und als Standarddatei (MP4/MP3) ins LMS exportieren.`, tools: `Lokaler Editor → LMS` },
+          { nr: `04`, title: `Präsentation & Medienkritik`, duration: `15 Min.`, body: `Gemeinsame Vorführung über Großbild & Soundbar mit Kriterien-Feedback zu Fachinhalt und medialer Gestaltung.`, tools: `Großbild & Beschallung` }
+        ],
+        roleTeacher: [
+          `Klärt vorab Bild-, Ton- und Urheberrechte; strukturiert Meilensteine (Freigabe des Storyboards vor der Aufnahme!)`,
+          `Sorgt für akustische Zonierung im Schulhaus und bewertet sowohl den fachlichen Gehalt als auch den Produktionsprozess`
+        ],
+        roleStudents: [
+          `Durchdringen Fachinhalte besonders tief, weil sie diese für andere anschaulich erklären und visualisieren müssen`,
+          `Erwerben praktische Produktions-, Gestaltungs- und Quellenkompetenz im Team`
+        ],
+        tips: [
+          `Goldene Produktionsregel: Erst Storyboard freigeben lassen, dann die Aufnahme starten — das halbiert die Schnittzeit.`,
+          `Leihgeräte nach der Produktion per MDM bereinigen oder Schülerdateien kontrolliert vom Gerät löschen.`,
+          `Audioqualität ist wichtiger als 4K-Video: Externe Mikrofone oder ruhige Nebenräume einplanen.`
+        ],
+        checklist: [
+          { id: `mm-1`, title: `Einwilligungen (Bild/Ton) & OER-Quellenpool bereitgestellt`, meta: `Recht & DSGVO` },
+          { id: `mm-2`, title: `Speicherplatz / lokaler Schnitt & Abgabeweg (NAS/LMS) getestet`, meta: `Infrastruktur` },
+          { id: `mm-3`, title: `Mikrofone, Stifte & Beschallungsanlage funktionsfähig`, meta: `Hardware (VOTUM)` },
+          { id: `mm-4`, title: `Storyboard-Pflicht vor Produktionsstart im Ablauf verankert`, meta: `Unterrichtspraxis` }
+        ]
+      }
+    };
+
+    const CONTEXT_LABELS = {
+      device: {
+        '1to1': `1:1 Schülergeräte (schuleigen / MDM)`,
+        'pool': `Leihgerätepool / Medienwagen`,
+        'byod': `BYOD / Elterngestützte 1:1-Geräte`,
+        'lab': `Stationärer Fach-/Computerraum`
+      },
+      os: {
+        'homogen': `Homogen (einheitliches OS)`,
+        'heterogen': `Heterogen (gemischte OS)`
+      },
+      network: {
+        'fiber': `Leistungsfähiges WLAN & Glasfaser`,
+        'basic': `Basis-WLAN / begrenzte Bandbreite`
+      },
+      role: {
+        'teacher': `Lehrkraft (Unterrichtsplanung)`,
+        'leader': `Schulleitung & IT-Koordination`
+      }
+    };
+
+    // =========================================================================
+    // STATE MANAGEMENT (with notebookAppApi persistence)
+    // =========================================================================
+    const DEFAULT_STATE = {
+      scenarioId: `flipped`,
+      context: {
+        device: `1to1`,
+        os: `homogen`,
+        network: `fiber`,
+        role: `teacher`
+      },
+      checkedItems: {},
+      notes: {}
+    };
+
+    let appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+    let comparisonChart = null;
+    let saveTimer = null;
+
+    function cloneDefaultState() {
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    async function persistState() {
+      const statusEl = document.getElementById(`saved-status`);
+      if (statusEl) statusEl.textContent = `Speichert…`;
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          await window.notebookAppApi.setAppState(appState);
+        }
+        if (statusEl) statusEl.textContent = `Gespeichert`;
+      } catch (err) {
+        if (statusEl) statusEl.textContent = `Lokal aktiv`;
+      }
+    }
+
+    function schedulePersist() {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => {
+        persistState();
+      }, 250);
+    }
+
+    // =========================================================================
+    // CONTEXTUAL DIAGNOSTIC ENGINE
+    // =========================================================================
+    function computeAnalysis(scenario, ctx, checkedMap) {
+      let baseScore = 82;
+      const diagnostics = [];
+
+      // 1. Device model analysis
+      if (ctx.device === `1to1`) {
+        baseScore += 10;
+        diagnostics.push(`<strong>1:1-Ausstattung (schuleigen):</strong> Optimale Ausgangslage. Über ein zentrales MDM-System lassen sich Apps, WLAN-Profile und datenschutzkonforme Einstellungen einheitlich ausrollen.`);
+      } else if (ctx.device === `pool`) {
+        if (scenario.id === `flipped`) {
+          baseScore -= 14;
+          diagnostics.push(`<strong>Engpass bei Leihgerätepool:</strong> Für das häusliche Theorie-Video im Flipped Classroom fehlt ohne private Endgeräte der Zugang. Planen Sie verlässliche Ausleihzeiten oder eine schulische Vorbereitungsphase ein.`);
+        } else {
+          baseScore -= 4;
+          diagnostics.push(`<strong>Leihgerätepool / Medienwagen:</strong> Sehr gut geeignet für punktuelle Projekt- oder Gruppenphasen (Tandems). Nach Unterrichtsende zentrale Ladung und MDM-Bereinigung sicherstellen.`);
+        }
+      } else if (ctx.device === `byod`) {
+        baseScore -= 6;
+        if (scenario.id === `ai` || scenario.id === `collab`) {
+          diagnostics.push(`<strong>BYOD-Hinweis:</strong> Da private Geräte nicht im schulischen MDM liegen, konsequent auf browserbasierte Lösungen mit Freigabeschlüsseln (z. B. SchulKI, fobizz) setzen und Einwilligungen der Erziehungsberechtigten einholen.`);
+        } else {
+          diagnostics.push(`<strong>BYOD / Elterngestützte 1:1-Geräte:</strong> Hohe spontane Verfügbarkeit im Unterricht und zu Hause. Die Schule sollte bei Beschaffung, Software-Kompatibilität und sozialem Ausgleich unterstützen (VOTUM).`);
+        }
+      } else if (ctx.device === `lab`) {
+        if (scenario.id === `maker` || scenario.id === `multimedia`) {
+          baseScore -= 2;
+          diagnostics.push(`<strong>Stationärer Fachraum:</strong> Gut geeignet für rechenintensive Medienbearbeitung oder feste Werkstationen, schränkt jedoch spontane Gruppenwechsel im regulären Klassenzimmer ein.`);
+        } else {
+          baseScore -= 12;
+          diagnostics.push(`<strong>Eingeschränkte Flexibilität durch Fachraum:</strong> Das Szenario entfaltet seinen Mehrwert am besten direkt im Klassenraum. Bei Bindung an den Computerraum auf feste Doppelstunden-Slots und freie Zugänge achten.`);
+        }
+      }
+
+      // 2. OS homogeneity
+      if (ctx.os === `heterogen`) {
+        baseScore -= 8;
+        diagnostics.push(`<strong>Heterogene Systemumgebung:</strong> Erhöhter Unterstützungsbedarf für Lehrkräfte. Gemäß VOTUM zwingend plattformübergreifende, browserbasierte Werkzeuge und offene Dateiformate (PDF, MP3, MP4) wählen.`);
+      } else {
+        baseScore += 4;
+      }
+
+      // 3. Network quality
+      if (ctx.network === `basic`) {
+        if (scenario.id === `collab` || scenario.id === `multimedia` || scenario.id === `gamification`) {
+          baseScore -= 18;
+          diagnostics.push(`<strong>Kritischer Engpass Basis-WLAN:</strong> Bei gleichzeitigem Zugriff von 25–30 Geräten drohen Verbindungsabbrüche (vgl. Bundesbefragung: 59 % bemängeln unzureichendes WLAN). Weichen Sie auf lokalen Schnitt, Offline-Apps oder zeitversetzte Stationen aus.`);
+        } else {
+          baseScore -= 10;
+          diagnostics.push(`<strong>Begrenzte Bandbreite:</strong> Vermeiden Sie datenintensive Live-Streams im Klassenverband; nutzen Sie leichtgewichtige Text-/Quizformate und beantragen Sie über den Schulträger einen Glasfaser-/WLAN-Ausbau.`);
+        }
+      } else {
+        baseScore += 4;
+      }
+
+      // 4. Role perspective framing
+      if (ctx.role === `leader`) {
+        diagnostics.push(`<strong>Perspektive Schulleitung &amp; IT-Koordination:</strong> Verankern Sie dieses Szenario im schulinternen Medienkonzept, klären Sie den First-Level-Support (mBdB/iBdB) sowie dauerhafte Mittel über das Vier-Säulen-Modell bzw. DigitalPakt 2.0.`);
+      } else {
+        diagnostics.push(`<strong>Perspektive Lehrkraft:</strong> Beginnen Sie mit einer klar umrissenen Sequenz von 1–2 Unterrichtsstunden, sichern Sie rechtzeitig benötigte Freigaben (AVV/Einwilligungen) und halten Sie ein analoges Backup bereit.`);
+      }
+
+      // 5. Checklist impact
+      const totalChecks = scenario.checklist.length;
+      const doneChecks = scenario.checklist.filter(item => Boolean(checkedMap[item.id])).length;
+      const checkRatio = totalChecks > 0 ? doneChecks / totalChecks : 0;
+      const finalScore = Math.max(15, Math.min(100, Math.round(baseScore * 0.7 + checkRatio * 30)));
+
+      let statusClass = `status-positive`;
+      let statusLabel = `Sofort umsetzbar`;
+      if (finalScore < 55) {
+        statusClass = `status-error`;
+        statusLabel = `Vorklärung erforderlich`;
+      } else if (finalScore < 78) {
+        statusClass = `status-warning`;
+        statusLabel = `Mit Anpassungen umsetzbar`;
+      }
+
+      return {
+        score: finalScore,
+        statusClass,
+        statusLabel,
+        doneChecks,
+        totalChecks,
+        diagnostics
+      };
+    }
+
+    // =========================================================================
+    // SVG SCHEMATIC RENDERER (DPACK + Dagstuhl-Dreieck)
+    // =========================================================================
+    function renderDpackSvg(weights) {
+      const container = document.getElementById(`dpack-svg-container`);
+      if (!container) return;
+
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 285" width="100%" style="max-width:360px; height:auto;" aria-hidden="true">
+          <!-- Outer Dagstuhl Triangle -->
+          <polygon points="190,14 356,262 24,262" fill="var(--surface-container)" stroke="var(--outline)" stroke-width="1.5" />
+          <text x="190" y="34" text-anchor="middle" font-family="var(--font-label)" font-size="9.5" font-weight="600" fill="var(--secondary)">TECHNOLOGISCH (${weights.dagstuhlTech}%)</text>
+          <text x="34" y="253" text-anchor="start" font-family="var(--font-label)" font-size="9" font-weight="600" fill="var(--secondary)">GESELLSCHAFTL. (${weights.dagstuhlSoc}%)</text>
+          <text x="346" y="253" text-anchor="end" font-family="var(--font-label)" font-size="9" font-weight="600" fill="var(--secondary)">ANWENDUNG (${weights.dagstuhlUse}%)</text>
+
+          <!-- Three overlapping DPACK circles -->
+          <circle cx="190" cy="118" r="56" fill="var(--data-1)" fill-opacity="0.16" stroke="var(--data-1)" stroke-width="1.5" />
+          <circle cx="148" cy="184" r="56" fill="var(--data-2)" fill-opacity="0.18" stroke="var(--data-2)" stroke-width="1.5" />
+          <circle cx="232" cy="184" r="56" fill="var(--data-3)" fill-opacity="0.16" stroke="var(--data-3)" stroke-width="1.5" />
+
+          <!-- Circle Labels -->
+          <text x="190" y="96" text-anchor="middle" font-family="var(--font-body)" font-size="11" font-weight="700" fill="var(--on-surface)">DK (${weights.tk}%)</text>
+          <text x="190" y="109" text-anchor="middle" font-family="var(--font-label)" font-size="8.5" fill="var(--on-surface-variant)">Digitalität</text>
+
+          <text x="128" y="196" text-anchor="middle" font-family="var(--font-body)" font-size="11" font-weight="700" fill="var(--on-surface)">PK (${weights.pk}%)</text>
+          <text x="128" y="209" text-anchor="middle" font-family="var(--font-label)" font-size="8.5" fill="var(--on-surface-variant)">Pädagogik</text>
+
+          <text x="252" y="196" text-anchor="middle" font-family="var(--font-body)" font-size="11" font-weight="700" fill="var(--on-surface)">CK (${weights.ck}%)</text>
+          <text x="252" y="209" text-anchor="middle" font-family="var(--font-label)" font-size="8.5" fill="var(--on-surface-variant)">Fachinhalt</text>
+
+          <!-- Center DPACK Core -->
+          <rect x="163" y="148" width="54" height="22" rx="2" fill="var(--primary-container)" stroke="var(--outline)" stroke-width="1" />
+          <text x="190" y="163" text-anchor="middle" font-family="var(--font-label)" font-size="10" font-weight="700" fill="var(--on-primary-container)">DPACK</text>
+        </svg>
+      `;
+      container.innerHTML = svg;
+    }
+
+    // =========================================================================
+    // CHART.JS COMPARISON CHART
+    // =========================================================================
+    function renderComparisonChart(activeId) {
+      const canvas = document.getElementById(`comparison-chart`);
+      if (!canvas || typeof Chart === `undefined`) return;
+
+      const styles = getComputedStyle(document.documentElement);
+      const colorPrimary = styles.getPropertyValue(`--data-1`).trim();
+      const colorGold = styles.getPropertyValue(`--data-2`).trim();
+      const colorContext = styles.getPropertyValue(`--data-context`).trim();
+      const colorGrid = styles.getPropertyValue(`--outline-variant`).trim();
+      const colorText = styles.getPropertyValue(`--on-surface`).trim();
+      const colorMuted = styles.getPropertyValue(`--on-surface-variant`).trim();
+
+      const keys = Object.keys(SCENARIOS);
+      const labels = keys.map(k => SCENARIOS[k].name);
+      const infraData = keys.map(k => SCENARIOS[k].scores.infra);
+      const dsgvoData = keys.map(k => SCENARIOS[k].scores.dsgvo);
+      const samrData = keys.map(k => SCENARIOS[k].scores.samr);
+      const icapData = keys.map(k => SCENARIOS[k].scores.icap);
+
+      const bgInfra = keys.map(k => k === activeId ? colorPrimary : colorContext);
+      const bgDsgvo = keys.map(k => k === activeId ? colorGold : colorContext);
+
+      if (comparisonChart) {
+        comparisonChart.destroy();
+      }
+
+      comparisonChart = new Chart(canvas.getContext(`2d`), {
+        type: `bar`,
+        data: {
+          labels,
+          datasets: [
+            {
+              label: `Technik-/Infra-Bedarf`,
+              data: infraData,
+              backgroundColor: bgInfra,
+              borderRadius: 2
+            },
+            {
+              label: `DSGVO-Sensibilität`,
+              data: dsgvoData,
+              backgroundColor: bgDsgvo,
+              borderRadius: 2
+            },
+            {
+              label: `SAMR-Tiefe`,
+              data: samrData,
+              backgroundColor: keys.map(k => k === activeId ? styles.getPropertyValue(`--data-3`).trim() : colorGrid),
+              borderRadius: 2
+            },
+            {
+              label: `ICAP-Aktivierung`,
+              data: icapData,
+              backgroundColor: keys.map(k => k === activeId ? styles.getPropertyValue(`--data-4`).trim() : colorGrid),
+              borderRadius: 2
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: `top`,
+              align: `start`,
+              labels: {
+                boxWidth: 10,
+                boxHeight: 10,
+                color: colorText,
+                font: { family: `Geist Mono, monospace`, size: 11 }
+              }
+            },
+            tooltip: {
+              backgroundColor: colorText,
+              titleFont: { family: `Plus Jakarta Sans, sans-serif`, size: 12 },
+              bodyFont: { family: `Geist Mono, monospace`, size: 11 }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: {
+                color: colorText,
+                font: { family: `Plus Jakarta Sans, sans-serif`, size: 11 }
+              }
+            },
+            y: {
+              beginAtZero: true,
+              max: 5,
+              ticks: {
+                stepSize: 1,
+                color: colorMuted,
+                font: { family: `Geist Mono, monospace`, size: 11 }
+              },
+              grid: {
+                color: colorGrid
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // RENDERING HELPERS
+    // =========================================================================
+    function renderList(elId, items, allowHtml) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.innerHTML = items.map(item => `<li>${allowHtml ? item : escapeHtml(item)}</li>`).join(``);
+    }
+
+    function renderTags(elId, tags, variantClass) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      const cls = variantClass ? `chip ${variantClass}` : `chip`;
+      el.innerHTML = tags.map(t => `<span class="${cls}">${escapeHtml(t)}</span>`).join(``);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`);
+    }
+
+    function renderScenarioButtons() {
+      const grid = document.getElementById(`scenario-grid`);
+      if (!grid) return;
+
+      grid.innerHTML = Object.values(SCENARIOS).map(sc => {
+        const isSelected = sc.id === appState.scenarioId;
+        return `
+          <button type="button" class="scenario-btn" aria-pressed="${isSelected}" onclick="selectScenario('${sc.id}')">
+            <div class="scenario-btn-top">
+              <span class="scenario-code">${sc.code}</span>
+              <span class="scenario-samr-mini">${escapeHtml(sc.samrTag)}</span>
+            </div>
+            <span class="scenario-name">${escapeHtml(sc.name)}</span>
+            <span class="scenario-teaser">${escapeHtml(sc.teaser)}</span>
+          </button>
+        `;
+      }).join(``);
+    }
+
+    function renderAll() {
+      const scenario = SCENARIOS[appState.scenarioId] || SCENARIOS.flipped;
+      const checkedMap = appState.checkedItems[scenario.id] || {};
+
+      // Update context select inputs
+      const selDevice = document.getElementById(`ctx-device`);
+      const selOs = document.getElementById(`ctx-os`);
+      const selNetwork = document.getElementById(`ctx-network`);
+      const selRole = document.getElementById(`ctx-role`);
+      if (selDevice) selDevice.value = appState.context.device;
+      if (selOs) selOs.value = appState.context.os;
+      if (selNetwork) selNetwork.value = appState.context.network;
+      if (selRole) selRole.value = appState.context.role;
+
+      renderScenarioButtons();
+
+      // Compute diagnostic output
+      const analysis = computeAnalysis(scenario, appState.context, checkedMap);
+
+      const kpiScore = document.getElementById(`kpi-score`);
+      const kpiBadge = document.getElementById(`kpi-status-badge`);
+      const kpiScoreSub = document.getElementById(`kpi-score-sub`);
+      const kpiSamr = document.getElementById(`kpi-samr`);
+      const kpiSamrSub = document.getElementById(`kpi-samr-sub`);
+      const kpiIcap = document.getElementById(`kpi-icap`);
+      const kpiIcapSub = document.getElementById(`kpi-icap-sub`);
+      const kpiDsgvo = document.getElementById(`kpi-dsgvo`);
+      const kpiDsgvoSub = document.getElementById(`kpi-dsgvo-sub`);
+
+      if (kpiScore) kpiScore.textContent = `${analysis.score} %`;
+      if (kpiBadge) kpiBadge.innerHTML = `<span class="status-badge ${analysis.statusClass}">${escapeHtml(analysis.statusLabel)}</span>`;
+      if (kpiScoreSub) kpiScoreSub.textContent = `${analysis.doneChecks} von ${analysis.totalChecks} Standort-Punkten geprüft`;
+
+      if (kpiSamr) kpiSamr.textContent = scenario.samrLabel.split(` `)[0];
+      if (kpiSamrSub) kpiSamrSub.textContent = scenario.samrSub;
+      if (kpiIcap) kpiIcap.textContent = scenario.icapLabel;
+      if (kpiIcapSub) kpiIcapSub.textContent = scenario.icapSub;
+      if (kpiDsgvo) kpiDsgvo.textContent = scenario.dsgvoLevel;
+      if (kpiDsgvoSub) kpiDsgvoSub.textContent = scenario.dsgvoSub;
+
+      const diagTitle = document.getElementById(`diag-title`);
+      const diagMeta = document.getElementById(`diag-meta`);
+      if (diagTitle) diagTitle.textContent = `Kontext-Diagnose: ${scenario.name}`;
+      if (diagMeta) diagMeta.textContent = `${CONTEXT_LABELS.device[appState.context.device]} · ${CONTEXT_LABELS.network[appState.context.network]}`;
+      renderList(`diag-list`, analysis.diagnostics, true);
+
+      // Technical Cards
+      renderList(`tech-hardware`, scenario.hardware, false);
+      renderTags(`tech-hardware-tags`, scenario.hardwareTags, ``);
+      renderList(`tech-infra`, scenario.infra, false);
+      renderTags(`tech-infra-tags`, scenario.infraTags, `chip-slate`);
+      renderList(`tech-software`, scenario.software, false);
+      renderTags(`tech-software-tags`, scenario.softwareTags, ``);
+      renderList(`tech-dsgvo`, scenario.dsgvo, false);
+      renderTags(`tech-dsgvo-tags`, scenario.dsgvoTags, `chip-slate`);
+
+      // Checklist
+      const checkSummary = document.getElementById(`checklist-summary`);
+      const checkProgress = document.getElementById(`checklist-progress`);
+      const checkItems = document.getElementById(`checklist-items`);
+      const pct = analysis.totalChecks > 0 ? Math.round((analysis.doneChecks / analysis.totalChecks) * 100) : 0;
+
+      if (checkSummary) checkSummary.textContent = `${analysis.doneChecks} von ${analysis.totalChecks} Voraussetzungen erfüllt (${pct} %)`;
+      if (checkProgress) checkProgress.style.width = `${pct}%`;
+      if (checkItems) {
+        checkItems.innerHTML = scenario.checklist.map(item => {
+          const isChecked = Boolean(checkedMap[item.id]);
+          return `
+            <label class="check-item">
+              <input type="checkbox" ${isChecked ? `checked` : ``} onchange="toggleChecklistItem('${scenario.id}', '${item.id}', this.checked)">
+              <span class="check-item-text">
+                <span class="check-item-title">${escapeHtml(item.title)}</span>
+                <span class="check-item-meta">${escapeHtml(item.meta)}</span>
+              </span>
+            </label>
+          `;
+        }).join(``);
+      }
+
+      // Didactic Models
+      renderDpackSvg(scenario.dpackWeights);
+      renderTags(`dpack-focus-tags`, scenario.dpackFocusTags, `chip-slate`);
+
+      const samrBadge = document.getElementById(`samr-badge`);
+      const samrText = document.getElementById(`model-samr-text`);
+      const samrLadder = document.getElementById(`samr-ladder`);
+      const tpackBadge = document.getElementById(`tpack-badge`);
+      const tpackText = document.getElementById(`model-tpack-text`);
+      const dpackBadge = document.getElementById(`dpack-badge`);
+      const dpackText = document.getElementById(`model-dpack-text`);
+
+      if (samrBadge) samrBadge.textContent = `Stufe ${scenario.samrLevel} von 4`;
+      if (samrText) samrText.textContent = scenario.samrText;
+      if (samrLadder) {
+        const steps = [
+          { lvl: 1, name: `1. Substitution` },
+          { lvl: 2, name: `2. Augmentation` },
+          { lvl: 3, name: `3. Modification` },
+          { lvl: 4, name: `4. Redefinition` }
+        ];
+        samrLadder.innerHTML = steps.map(s => `<div class="samr-step ${s.lvl === scenario.samrLevel ? `is-target` : ``}">${s.name}</div>`).join(``);
+      }
+      if (tpackBadge) tpackBadge.textContent = `CK ${scenario.dpackWeights.ck}% · PK ${scenario.dpackWeights.pk}%`;
+      if (tpackText) tpackText.textContent = scenario.tpackText;
+      if (dpackBadge) dpackBadge.textContent = `Dagstuhl-Fokus`;
+      if (dpackText) dpackText.textContent = scenario.dpackText;
+
+      // Phases
+      const phasesGrid = document.getElementById(`phases-grid`);
+      if (phasesGrid) {
+        phasesGrid.innerHTML = scenario.phases.map(p => `
+          <article class="phase-card">
+            <div class="phase-head">
+              <span class="index-num">${p.nr}</span>
+              <span class="phase-duration">${escapeHtml(p.duration)}</span>
+            </div>
+            <h4 class="phase-title">${escapeHtml(p.title)}</h4>
+            <p class="phase-body">${escapeHtml(p.body)}</p>
+            <div class="phase-tools">Einsatz: ${escapeHtml(p.tools)}</div>
+          </article>
+        `).join(``);
+      }
+
+      // Roles & Tips
+      renderList(`role-teacher`, scenario.roleTeacher, false);
+      renderList(`role-students`, scenario.roleStudents, false);
+      renderList(`practice-tips`, scenario.tips, false);
+
+      // Notes
+      const notesLabel = document.getElementById(`notes-scenario-label`);
+      const notesEl = document.getElementById(`school-notes`);
+      const notesCount = document.getElementById(`notes-count`);
+      const currentNote = appState.notes[scenario.id] || ``;
+      if (notesLabel) notesLabel.textContent = scenario.name;
+      if (notesEl && notesEl.value !== currentNote) notesEl.value = currentNote;
+      if (notesCount) notesCount.textContent = `${currentNote.length} Zeichen`;
+
+      // Comparison Chart & Icons
+      renderComparisonChart(scenario.id);
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+    }
+
+    // =========================================================================
+    // INTERACTION HANDLERS (Hoisted function declarations)
+    // =========================================================================
+    function selectScenario(id) {
+      if (!SCENARIOS[id]) return;
+      appState.scenarioId = id;
+      renderAll();
+      schedulePersist();
+    }
+
+    function updateContext(key, value) {
+      appState.context[key] = value;
+      renderAll();
+      schedulePersist();
+    }
+
+    function toggleChecklistItem(scenarioId, itemId, isChecked) {
+      if (!appState.checkedItems[scenarioId]) {
+        appState.checkedItems[scenarioId] = {};
+      }
+      appState.checkedItems[scenarioId][itemId] = isChecked;
+      renderAll();
+      schedulePersist();
+    }
+
+    function updateNotes(val) {
+      const scenarioId = appState.scenarioId;
+      appState.notes[scenarioId] = val;
+      const notesCount = document.getElementById(`notes-count`);
+      const feedback = document.getElementById(`notes-feedback`);
+      if (notesCount) notesCount.textContent = `${val.length} Zeichen`;
+      if (feedback) feedback.textContent = `Notiz aktualisiert`;
+      schedulePersist();
+    }
+
+    function handleReset(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.innerHTML = `<i data-lucide="alert-triangle" aria-hidden="true"></i><span>Erneut klicken zum Zurücksetzen</span>`;
+        if (window.lucide) window.lucide.createIcons();
+        setTimeout(() => {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.innerHTML = `<i data-lucide="rotate-ccw" aria-hidden="true"></i><span>Zurücksetzen</span>`;
+            if (window.lucide) window.lucide.createIcons();
+          }
+        }, 4000);
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.innerHTML = `<i data-lucide="rotate-ccw" aria-hidden="true"></i><span>Zurücksetzen</span>`;
+      appState = cloneDefaultState();
+      renderAll();
+      persistState();
+    }
+
+    function exportBriefing() {
+      const scenario = SCENARIOS[appState.scenarioId] || SCENARIOS.flipped;
+      const checkedMap = appState.checkedItems[scenario.id] || {};
+      const analysis = computeAnalysis(scenario, appState.context, checkedMap);
+      const noteText = appState.notes[scenario.id] || `(keine eigenen Notizen hinterlegt)`;
+
+      const lines = [
+        `MEDIENPÄDAGOGISCHE SZENARIO-ANALYSE`,
+        `=====================================`,
+        `Szenario: ${scenario.name} (${scenario.samrTag})`,
+        `Umsetzbarkeits-Index: ${analysis.score} % — ${analysis.statusLabel}`,
+        ``,
+        `SCHULISCHE AUSGANGSLAGE`,
+        `- Ausstattungsmodell: ${CONTEXT_LABELS.device[appState.context.device]}`,
+        `- Systemumgebung: ${CONTEXT_LABELS.os[appState.context.os]}`,
+        `- Netzinfrastruktur: ${CONTEXT_LABELS.network[appState.context.network]}`,
+        `- Perspektive: ${CONTEXT_LABELS.role[appState.context.role]}`,
+        ``,
+        `KONTEXT-DIAGNOSE`,
+        ...analysis.diagnostics.map(d => `- ${d.replace(/<[^>]+>/g, ``)}`),
+        ``,
+        `1. TECHNISCHE ANFORDERUNGEN & DSGVO`,
+        `Hardware:`,
+        ...scenario.hardware.map(h => `  * ${h}`),
+        `Infrastruktur:`,
+        ...scenario.infra.map(i => `  * ${i}`),
+        `Software / LMS / MDM:`,
+        ...scenario.software.map(s => `  * ${s}`),
+        `Datenschutz / DSGVO / VOTUM:`,
+        ...scenario.dsgvo.map(d => `  * ${d}`),
+        ``,
+        `STANDORT-CHECKLISTE (${analysis.doneChecks}/${analysis.totalChecks} erfüllt)`,
+        ...scenario.checklist.map(c => `  [${checkedMap[c.id] ? `x` : ` `}] ${c.title} (${c.meta})`),
+        ``,
+        `2. DIDAKTISCH-METHODISCHE UMSETZUNG`,
+        `SAMR: ${scenario.samrText}`,
+        `TPACK: ${scenario.tpackText}`,
+        `DPACK: ${scenario.dpackText}`,
+        ``,
+        `Unterrichtsphasen:`,
+        ...scenario.phases.map(p => `  ${p.nr}. ${p.title} (${p.duration}): ${p.body} [Tools: ${p.tools}]`),
+        ``,
+        `Praxistipps:`,
+        ...scenario.tips.map(t => `  * ${t}`),
+        ``,
+        `SCHULINTERNE NOTIZEN`,
+        noteText
+      ];
+
+      const content = lines.join(`\n`);
+      const filename = `analyse-${scenario.id}.txt`;
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename
+        });
+      } else {
+        const blob = new Blob([content], { type: `text/plain;charset=utf-8` });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement(`a`);
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      const feedback = document.getElementById(`notes-feedback`);
+      if (feedback) feedback.textContent = `Export erstellt (${filename})`;
+    }
+
+    // =========================================================================
+    // INITIALIZATION
+    // =========================================================================
+    async function initApp() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            if (saved.scenarioId && SCENARIOS[saved.scenarioId]) {
+              appState.scenarioId = saved.scenarioId;
+            }
+            if (saved.context && typeof saved.context === `object`) {
+              appState.context = Object.assign({}, appState.context, saved.context);
+            }
+            if (saved.checkedItems && typeof saved.checkedItems === `object`) {
+              appState.checkedItems = saved.checkedItems;
+            }
+            if (saved.notes && typeof saved.notes === `object`) {
+              appState.notes = saved.notes;
+            }
+          }
+        }
+      } catch (err) {
+        // Fallback to default state cleanly
+      }
+
+      renderAll();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
